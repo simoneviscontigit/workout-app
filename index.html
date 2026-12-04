@@ -2361,6 +2361,7 @@ async function pullStore(){
 // A lotti, perche' l'API ne accetta 400 per volta e perche' un lotto piccolo arriva anche con la
 // linea che balla in palestra.
 const LOTTO_DELTA=100;
+var ULTIMO_SYNC={ok:0,ign:0,rif:0,perche:''};
 async function syncDelta(){
  var tk=getStoreToken();
  if(!tk){S.storeNoToken=true;S.syncError='Manca il token dello store su questo telefono: Profilo > STORE. Finche\' manca, i dati restano solo qui.';return false;}
@@ -2382,6 +2383,12 @@ async function syncDelta(){
  }).map(function(d){return {data:d,chiavi:S.aiDB.mealTombstones[d]};});
  if(!sporchi.length&&!tomb.length){S.syncError='';return true;}
  var rifiutati=[];
+ // ESITO PER TIPO (04/12/2026). `syncDelta` tornava `true` anche quando lo store aveva
+ // IGNORATO tutto — che e' corretto come esito (un LAST-WINS perso non e' un guasto) ma non
+ // dice la stessa cosa di «scritto». Il tasto «Prova la consegna» ci si e' subito bruciato:
+ // 1 record ignorato e il messaggio diceva «consegnato e accettato» mentre sullo store
+ // `totaleRecord` e `cursore` non si muovevano di un passo. Chi legge deve poter distinguere.
+ ULTIMO_SYNC={ok:0,ign:0,rif:0,perche:''};
  try{
   S.syncBusy=true;if(S.view==='home')render();
   for(var i=0;i<Math.max(1,Math.ceil(sporchi.length/LOTTO_DELTA));i++){
@@ -2392,6 +2399,10 @@ async function syncDelta(){
    if(!rr.ok)throw new Error('store HTTP '+rr.status);
    var out=await rr.json();
    var cattivi={};(out.rifiutati||[]).forEach(function(x){cattivi[x.chiave]=x.perche;rifiutati.push(x);});
+   ULTIMO_SYNC.ok+=(out.ok||[]).length;
+   ULTIMO_SYNC.ign+=(out.ignorati||[]).length;
+   ULTIMO_SYNC.rif+=(out.rifiutati||[]).length;
+   if(!ULTIMO_SYNC.perche&&(out.ignorati||[]).length)ULTIMO_SYNC.perche=(out.ignorati[0].perche||'');
    // `ok` e `ignorati` sono entrambi «lo store e' allineato su questo record»: un LAST-WINS
    // perso non e' un guasto, e' il merge che ha dato ragione all'altro lato. Si segna
    // l'impronta solo di quelli, mai di un rifiutato — quello va ritentato.
@@ -2464,7 +2475,22 @@ async function provaConsegna(){
  var esito=false;
  try{ esito=await syncDelta(); }catch(e){}
  if(S.syncError){ di('<b style="color:#ef4444">Consegna non riuscita.</b><br>'+S.syncError,'#ef4444'); return; }
- if(esito){ di('<b style="color:#22c55e">Consegnati '+sporchi+' record adesso.</b> Lo store li ha accettati.','#22c55e'); return; }
+ if(esito&&ULTIMO_SYNC.ok){
+  di('<b style="color:#22c55e">Scritti '+ULTIMO_SYNC.ok+' record sullo store.</b>'
+     +(ULTIMO_SYNC.ign?' Altri '+ULTIMO_SYNC.ign+' erano gia\' allineati.':''),'#22c55e');
+  return;
+ }
+ if(esito&&ULTIMO_SYNC.ign){
+  // NON e' un guasto, ma non e' nemmeno una scrittura: dirlo, sennò si crede consegnato
+  // qualcosa che sullo store non e' cambiato di un byte.
+  di('<b style="color:#22c55e">Tutto a posto, ma niente di nuovo da scrivere.</b> '
+     +'Lo store aveva gia\' la versione buona di '+ULTIMO_SYNC.ign+' record '
+     +'(ha vinto la copia del server: normale).'
+     +(ULTIMO_SYNC.perche?'<br><span style="color:#52525b">Motivo: '+ULTIMO_SYNC.perche+'</span>':'')
+     ,'#22c55e');
+  return;
+ }
+ if(esito){ di('<b style="color:#22c55e">Il telefono parla con lo store.</b> Nessun record e\' cambiato.','#22c55e'); return; }
  di('Consegna incerta: riprova fra poco. Se resta cosi\', guarda il banner in home.','#f59e0b');
 }
 // Sandbox: sui domini di test (Vercel) NON scriviamo mai su Drive (solo lettura per caricare i dati veri).
