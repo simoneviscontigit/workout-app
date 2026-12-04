@@ -72,6 +72,10 @@ export default async function handler(req, res) {
       // da «il Mac non scrive» — con un solo contatore il coach notturno maschera il telefono.
       ultimoDeltaApp: m.ultimo_delta_app || null,
       ultimoDeltaServer: m.ultimo_delta_server || null,
+      // «contatto» = il telefono ha parlato, consegna o no. Serve a non chiamare guasto il
+      // silenzio di chi non ha niente da dire (vedi il commento in sync.js, 04/12/2026).
+      ultimoContattoApp: m.ultimo_contatto_app || null,
+      ultimoContattoServer: m.ultimo_contatto_server || null,
       ultimoRifiuto: m.ultimo_rifiuto || null,
       ultimoRifiutoChe: m.ultimo_rifiuto_che || null,
       totaleRecord: totale || 0,

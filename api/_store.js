@@ -20,6 +20,7 @@
 //   wk:forcerun          segnale force-run         LAST-WINS su ts
 // Indice:  wk:idx  ZSET  membro = chiave completa, punteggio = numero di sequenza del server
 // Meta:    wk:meta HASH  ultimo_delta · ultimo_delta_app · ultimo_delta_server ·
+//                        ultimo_contatto_app · ultimo_contatto_server ·
 //                        server_updated_at · ultimo_cursore · ultimo_rifiuto · ultimo_rifiuto_che
 // ⚠️ `ultimo_delta_app` e `ultimo_delta_server` sono separati di proposito: «da quanto non
 // consegna il TELEFONO» non si legge da `ultimo_delta`, che lo muove anche il Mac ogni notte.

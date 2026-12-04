@@ -72,6 +72,14 @@ export default async function handler(req, res) {
     // restava fresco grazie al coach mentre la sorgente taceva da tre giorni).
     const ora = new Date().toISOString();
     const meta_set = [];
+    // CONTATTO != CONSEGNA (04/12/2026). `ultimo_delta_app` si muove solo `if (ok.length)`, cioe'
+    // solo quando un record passa davvero: giusto per misurare le consegne, ma il Vigile ci leggeva
+    // «il telefono non consegna da 2,6 giorni» anche quando il telefono parlava regolarmente e non
+    // aveva NIENTE da consegnare (`syncDelta` esce con `return true` se niente e' sporco). Due stati
+    // diversi — «muto» e «allineato» — raccontati come lo stesso guasto. Il contatto si registra a
+    // OGNI richiesta autenticata, consegna o no: da qui il Vigile distingue il guasto dal silenzio
+    // legittimo. Stessa logica per autore di `ultimo_delta_*` (R104): un contatore solo non misura.
+    meta_set.push(r === 'server' ? 'ultimo_contatto_server' : 'ultimo_contatto_app', ora);
     if (ok.length) meta_set.push(r === 'server' ? 'ultimo_delta_server' : 'ultimo_delta_app', ora);
     if (r === 'server' && ok.length) meta_set.push('server_updated_at', ora);
     // Anche il rifiuto si registra: un telefono che consegna ma a cui lo store respinge i record
@@ -90,6 +98,8 @@ export default async function handler(req, res) {
       ultimoDelta: m.ultimo_delta || null,
       ultimoDeltaApp: m.ultimo_delta_app || null,
       ultimoDeltaServer: m.ultimo_delta_server || null,
+      ultimoContattoApp: m.ultimo_contatto_app || null,
+      ultimoContattoServer: m.ultimo_contatto_server || null,
       ultimoRifiuto: m.ultimo_rifiuto || null,
       serverUpdatedAt: m.server_updated_at || null,
       totaleRecord: totale || 0,

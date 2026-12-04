@@ -2420,6 +2420,53 @@ async function syncDelta(){
  if(S.view==='home')render();
  return !rifiutati.length&&!S.syncError;
 }
+// ─── PROVA LA CONSEGNA (04/12/2026) ─────────────────────────────────────────
+// Perche' esiste. Il Vigile diceva «il telefono non consegna da 2,6 giorni» e non c'era
+// modo di verificarlo se non inventandosi un salvataggio finto, cioe' sporcare i dati veri
+// per provare un tubo. Ma soprattutto: `syncDelta()` esce con `return true` quando niente
+// e' sporco, quindi «muto» e «allineato» producevano lo stesso silenzio, e il pannello
+// chiamava guasto il secondo. Questo tasto risponde a voce: parla con lo store, consegna
+// se c'e' qualcosa, e dice quale dei tre stati e' — allineato, consegnato, rotto.
+// Non scrive NIENTE di finto: il ping ha `records: []`, registra solo il contatto.
+async function provaConsegna(){
+ var el=document.getElementById('prova-consegna-esito');
+ function di(txt,colore){ if(el){ el.style.color=colore||'#a1a1aa'; el.innerHTML=txt; } }
+ var tk=getStoreToken();
+ if(!tk){ di('Manca il token dello store su questo telefono: incollalo qui sopra.','#ef4444'); return; }
+ di('Sto parlando con lo store...','#a1a1aa');
+ var meta=null;
+ try{
+  var rr=await fetch(STORE_URL+'/api/sync',{method:'POST',
+    headers:{Authorization:'Bearer '+tk,'Content-Type':'application/json'},
+    body:JSON.stringify({records:[]})});
+  if(!rr.ok)throw new Error('HTTP '+rr.status);
+  meta=await rr.json();
+ }catch(e){
+  var m=(e&&e.message)||'rete';
+  di(/401/.test(m)
+     ? 'Lo store NON accetta il token di questo telefono (401). Devono essere 43 caratteri, nessuno spazio.'
+     : 'Il telefono non riesce a parlare con lo store ('+m+'). Se hai linea, e\' il server.','#ef4444');
+  return;
+ }
+ // quanti record locali sono diversi da quel che lo store ha gia' visto (sola lettura)
+ var sporchi=0;
+ try{
+  recordLocali().forEach(function(r){ if(SH[nomeRec(r)]!==_impronta(r.dati))sporchi++; });
+ }catch(e){}
+ var quando=meta.ultimoDeltaApp?new Date(meta.ultimoDeltaApp).toLocaleString('it-IT'):'mai';
+ if(!sporchi){
+  di('<b style="color:#22c55e">Tutto a posto.</b> Il telefono parla con lo store e non ha niente da consegnare: sei allineato.'
+     +'<br>'+(meta.totaleRecord||0)+' record sullo store · ultima consegna vera: '+quando
+     +'<br><span style="color:#52525b">Se il Vigile dice «non consegna», e\' questo: niente da mandare, non un guasto.</span>','#22c55e');
+  return;
+ }
+ di('Ho '+sporchi+' record da consegnare, li mando...','#a1a1aa');
+ var esito=false;
+ try{ esito=await syncDelta(); }catch(e){}
+ if(S.syncError){ di('<b style="color:#ef4444">Consegna non riuscita.</b><br>'+S.syncError,'#ef4444'); return; }
+ if(esito){ di('<b style="color:#22c55e">Consegnati '+sporchi+' record adesso.</b> Lo store li ha accettati.','#22c55e'); return; }
+ di('Consegna incerta: riprova fra poco. Se resta cosi\', guarda il banner in home.','#f59e0b');
+}
 // Sandbox: sui domini di test (Vercel) NON scriviamo mai su Drive (solo lettura per caricare i dati veri).
 const TEST_MODE=(typeof location!=='undefined'&&/vercel\.app$/i.test(location.hostname));
 // SALVATAGGIO RUMOROSO (19/08/2026). Prima era `try{...}catch(e){}`: se localStorage
@@ -3991,6 +4038,8 @@ function rProfile(){
   +'<input type="password" id="store-token-input" placeholder="token dello store..." value="'+(localStorage.getItem('workoutStoreToken')||'')+'"'
   +' style="width:100%;box-sizing:border-box;background:#18181b;border:1px solid #3f3f46;border-radius:10px;color:#fafafa;font-size:13px;padding:10px;outline:none;font-family:monospace">'
   +'<button class="btn" style="background:#14532d;margin-top:8px" onclick="salvaStoreToken()">Salva token store</button>'
+  +'<button class="btn" style="background:#1e3a5f;margin-top:6px" onclick="provaConsegna()">Prova la consegna</button>'
+  +'<div id="prova-consegna-esito" style="font-size:12px;color:#52525b;margin-top:6px;line-height:1.45">Dice se questo telefono sta consegnando allo store, senza salvare niente di finto.</div>'
   +'<button class="btn" style="background:#1f2937;margin-top:6px;font-size:12px;padding:8px" onclick="liberaSpazioOra()">Libera spazio</button>'
   +'<div style="font-size:11px;color:#52525b;margin-top:6px">'+(getStoreToken()?'Salvato: '+impronteToken()+'. Devono essere 43 caratteri.<br>':'<b style="color:#ef4444">Niente salvato su questo telefono.</b><br>')+'Sta solo su questo dispositivo. Il repo dell\'app e\' pubblico: qui non ci arriva mai.</div>'
   +'</div>'
