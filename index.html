@@ -167,7 +167,7 @@ function sessionDay(iso){
 // (h*, push-up, squat a corpo libero): li' il carico non si regola, la
 // progressione a reps e' l'unica che c'e' e il tetto resta 25.
 // Dettaglio: wiki Personale/allenamento/core-progressione-zone e app-briefing.
-const APP_BUILD='2026-11-16a · nutrizione dal bot Telegram, survey tolta'; // bump a ogni deploy → visibile in home per confermare l'aggiornamento
+const APP_BUILD='2026-12-13a · core palestra: F23 rotta, rollout, woodchopper A21, finisher tappetino'; // bump a ogni deploy → visibile in home per confermare l'aggiornamento
 const AI_PROXY_URL='https://workout.simonevisconti.it/api/ai-chat'; // FASE 4: proxy serve.py via Cloudflare Tunnel (sk-ant server-side, guardrail x-proxy-token)
 const DB={
  push:[
@@ -395,8 +395,16 @@ const DB={
    desc:'Panca inclinata in negativo (piedi in alto, se non c\'e\' un fermapiedi bastano le ginocchia piegate sotto il cuscino). Disco stretto al petto con le due mani. Sali arrotolando la colonna una vertebra alla volta — non a corpo rigido, non a strappo — fino a superare i 45°, poi scendi in 3 secondi senza appoggiare le spalle. Il disco resta al petto: se lo allontani per aiutarti col peso davanti, stai togliendo carico. L\'ultima rep pulita e\' quella dove la salita non parte dal collo.',
    muscles:'Retto addominale',primary:'retto alto',attrezzo:'dischi',reps:8,repsMax:10,sets:3,band:'10kg',restSec:45,stima:true,
    varianti:[{modo:'cavo',name:'Crunch al Cavo in ginocchio',band:'45kg',video:'core-crunch-al-cavo-in-ginocchio.mp4',desc:'In ginocchio davanti al cavo alto, corda dietro la nuca. Arrotola la colonna portando i gomiti verso le cosce: e\' il retto che chiude, non le anche che si piegano. Bacino FERMO. E\' la flessione con il carico piu\' alto disponibile, ed e\' il motivo per cui resta fra le tre.'},
-             {modo:'macchina',name:'Crunch alla Macchina',codice:'F24',band:'35kg',stima:true,video:'core-crunch-alla-macchina.mp4',desc:'Seduto, cuscinetto sul petto o maniglie sopra le spalle, bacino fermo sul sedile. Chiudi il busto verso il bacino arrotolando le vertebre, 1 secondo in contrazione, torna in 3 secondi. Il sedile tiene fermo tutto il resto: nessun modo di aiutarsi con le anche.'}]},
-  // c31 Ab Rollout con Bilanciere RITIRATO il 16/09/2026 (decisione Simone: via tutta la
+             {modo:'macchina',name:'Crunch alla Macchina',codice:'F24',band:'35kg',stima:true,reps:12,repsMax:20,video:'core-crunch-alla-macchina.mp4',desc:'Seduto, cuscinetto sul petto o maniglie sopra le spalle, bacino fermo sul sedile. Chiudi il busto verso il bacino arrotolando le vertebre, 1 secondo in contrazione, torna in 3 secondi CONTATI: la discesa e\' meta\' del lavoro. Il pacco finisce a 110 kg, quindi da li\' si sale di ripetizioni (12-20), non di peso. Il sedile tiene fermo tutto il resto: nessun modo di aiutarsi con le anche.'}]},
+  // c31 TORNA il 13/12/2026 (decisione Simone): entra nel core fisso di palestra al posto
+  // della F23 Twister, che e' rotta. Motivo: fra gli esercizi misurati e' tra i piu' alti
+  // sul retto (Escamilla 2006) ed e' anti-estensione, il core che a Simone piace. Stesso
+  // id di prima, cosi' il coach legge lo storico in fila. Il bilanciere non si carica:
+  // progredisce di reps (TETTO_REPS 15) e di range, quindi sta in CORE_CARICO_SENZA_BAND.
+  {id:'c31',cat:'core',zona:'B',name:'Ab Rollout con Bilanciere',video:'core-ab-rollout-bilanciere.mp4',
+   desc:'In ginocchio su un tappetino, mani sul bilanciere (dischi tondi) a larghezza spalle. Rotola in avanti tenendo il bacino in retroversione e la lombare PIATTA: il range e\' il carico, quindi vai avanti solo finche\' tieni. Appena la lombare si inarca sei andato oltre. Torna tirando con gli addominali, non con le spalle. Quando chiudi le reps, il passo successivo e\' rotolare piu\' lontano.',
+   muscles:'Core anteriore, Dorsali',primary:'core anteriore',attrezzo:'bilanciere',reps:8,repsMax:12,sets:3,restSec:60},
+  // (storia) c31 Ab Rollout con Bilanciere RITIRATO il 16/09/2026 (decisione Simone: via tutta la
   // zona B a carico). Al suo posto c47 Dead Bug al Cavo, che e' lo stesso anti-estensione
   // senza lo stress lombare del rollout e con il carico scelto al pacco pesi invece che dal
   // range. Storico intatto nel foglio.
@@ -416,11 +424,13 @@ const DB={
   // rotazione in piedi con un pacco pesi invece che con la presa. Stesso id di prima: e' lo
   // stesso esercizio, e il coach deve poterne leggere lo storico in fila. Storico di c34
   // intatto nel foglio.
-  {id:'c33',cat:'core',zona:'D',name:'Cable Woodchopper',video:'core-cable-woodchopper.mp4',
-   desc:'Cavo alto, impugnatura presa con due mani, piedi larghi quanto le spalle e di lato alla macchina. Tira in diagonale dall\'alto verso l\'anca opposta ruotando il BUSTO: le braccia restano quasi tese e non fanno il lavoro, il bacino resta fermo e i piedi non si staccano. Torna su lento resistendo alla trazione, senza farti riaprire di scatto. Reps PER LATO — fai tutte quelle di un lato, poi cambia.',
+  // DAL 13/12/2026 (Simone): la F23 Twister e' ROTTA. Esce la variante macchina e c33 si fa
+  // al cavo sulla Cross Over Machine (A21). Le chiavi `c33#macchina` nello store restano
+  // orfane apposta: se la macchina torna, si rimette la variante e lo storico e' li'.
+  {id:'c33',cat:'core',zona:'D',name:'Cable Woodchopper',codice:'A21',video:'core-cable-woodchopper.mp4',
+   desc:'Cross Over Machine (A21), cavo alto, impugnatura presa con due mani, piedi larghi quanto le spalle e di lato alla macchina. Tira in diagonale dall\'alto verso l\'anca opposta ruotando il BUSTO: le braccia restano quasi tese e non fanno il lavoro, il bacino resta fermo e i piedi non si staccano. Torna su lento resistendo alla trazione, senza farti riaprire di scatto. Reps PER LATO — fai tutte quelle di un lato, poi cambia.',
    muscles:'Obliqui, Core anti-rotazione',primary:'obliqui',attrezzo:'cavo',reps:8,repsMax:10,sets:3,band:'15kg',perSide:true,restSec:45,stima:true,
-   varianti:[{modo:'manubri',name:'Russian Twist con Manubrio',band:'12kg',video:'core-russian-twist-con-manubrio.mp4',desc:'Seduto, busto a 45 gradi indietro, piedi sollevati se tieni. Manubrio a due mani portato di fianco a un\'anca e poi all\'altra ruotando le SPALLE, non solo le braccia. Lombare mai a curva. Una rep = un lato. Qui il limite arriva spesso dalla presa prima che dall\'obliquo.'},
-             {modo:'macchina',name:'Rotary Torso alla Macchina',codice:'F23',band:'30kg',stima:true,video:'core-rotary-torso-alla-macchina.mp4',desc:'Seduto, bacino bloccato dai cuscinetti, busto contro il supporto. Ruota il tronco fino a fine corsa controllando, 1 secondo, torna lento senza farti riportare di scatto. Il bacino bloccato e\' il punto: la rotazione la fa solo la colonna toracica. Reps per lato.'}]},
+   varianti:[{modo:'manubri',name:'Russian Twist con Manubrio',band:'12kg',video:'core-russian-twist-con-manubrio.mp4',desc:'Seduto, busto a 45 gradi indietro, piedi sollevati se tieni. Manubrio a due mani portato di fianco a un\'anca e poi all\'altra ruotando le SPALLE, non solo le braccia. Lombare mai a curva. Una rep = un lato. Qui il limite arriva spesso dalla presa prima che dall\'obliquo.'}]},
   // c35 Suitcase Carry RITIRATO il 30/08/2026 (decisione Simone). Il suo commento del
   // 29/08: "preferisco tenere il peso lungo il fianco e inclinare il corpo verso il lato
   // opposto; 30 passi con 27,5kg mi stancano prima la mano che il fianco". Cioe': faceva
@@ -711,9 +721,19 @@ const CORE_ZONE={
 // cui carico era il corpo appeso alla sbarra, ed e' stato ritirato. Resta come punto di
 // aggancio: un esercizio che progredisce davvero ma non ha un `band` da scrivere va elencato
 // qui, altrimenti `corePool` lo tratta come corpo libero e non esce mai in palestra.
-const CORE_CARICO_SENZA_BAND=[];
+const CORE_CARICO_SENZA_BAND=['c31'];
 // Routine fissa del core di palestra (05/11/2026), nell'ordine in cui si fa. Vedi buildCoreCircuit.
-const CORE_PALESTRA_FISSO=['c51','c33','c41'];
+const CORE_PALESTRA_FISSO=['c51','c31','c33','c41'];
+// FINISHER AL TAPPETINO (13/12/2026, Simone). Dopo le macchine, un circuito a corpo libero
+// fatto per DENSITA': nessuna pausa fra gli esercizi (solo gli 8 s di cambio), 30 s fra i
+// giri. Non sta qui per la difficolta' del singolo esercizio ma per la somma: la resistenza
+// del tronco non torna a pieno nemmeno con 9 minuti di pausa (PMC5360366), quindi esercizi
+// facili messi in fila si accumulano — e' cio' che Simone sentiva sulle sequenze al
+// tappetino. Solo esercizi che RESISTONO (niente crunch, verdetto 16/09). Tempi FISSI: e' un
+// protocollo, non una progressione, quindi niente coach e niente applyAdaptation (che
+// porterebbe sets a 2 e raddoppierebbe ogni stazione). In fase di recupero non esce.
+// `time` = secondi di lavoro; sul side plank sono PER LATO.
+var FINISHER_PALESTRA={giri:3,esercizi:[{id:'c42',time:35},{id:'c17',time:20},{id:'c1',time:35},{id:'c54',time:35}]};
 function coreCaricabile(e){return !!e.band||CORE_CARICO_SENZA_BAND.indexOf(e.id)>=0;}
 // Pool di una zona, separato nei due lati. Ordinato per id = ordine stabile e ripetibile:
 // la rotazione deve dipendere dal giorno, non dall'ordine in cui il DB e' scritto.
@@ -900,7 +920,7 @@ const RECOVERY_MIN={p1:3,p2:3,p3:2,p4:1,p5:3,p6:1,p7:2,p10:2,p11:1,
  // l'esercizio spinge su pressione intra-addominale e testa in basso, non quanto e' duro.
  c47:3,c48:3,                                         // a terra, collo neutro: gemelli di c37 e c42
  c49:9,c50:9,                                         // rematore in plank e estensione carica a testa in giu'
- c51:9,c52:9,c41:9};                                  // carico pieno o gambe sospese: mai in recupero
+ c51:9,c52:9,c41:9,c31:9};                            // c31 rollout: anti-estensione a leva lunga                                  // carico pieno o gambe sospese: mai in recupero
 // 16/09/2026, secondo giro (verdetto di Simone sulla pagina di review): fuori c30, c34, c44,
 // c38, c45 — dentro c51 Sit-up su panca (A), c33 Cable Woodchopper che torna (D), c52 Leg
 // Raise su panca (C), c53 Plank con gamba alta e c54 Superman (F, ramo casa). Le chiavi si
@@ -1141,6 +1161,16 @@ var STEP_ATTREZZO={manubri:2.5,bilanciere:2.5,macchina:5,cavo:5,dischi:1.25};
 // e il piede non lo regge — la rastrelliera ha i manubri da 1kg, e il passo e' quello.
 // Copia IDENTICA in workout-coach/coach_llm.py (STEP_ESERCIZIO): si cambiano insieme.
 var STEP_ESERCIZIO={c52:1};
+// TETTO DI CARICO E FINESTRA REPS PER CHIAVE DI VARIANTE (13/12/2026, Simone). La F24
+// Abdominal Press ha il pacco che finisce a 110 kg: il coach prescriveva 115-125 (27-30/11),
+// numeri che sul ferro non esistono. Arrivati al tetto la leva sono le REPS, in una finestra
+// alta (12-20) con discesa in 3 s. `TETTO_REPS` vale anche per i caricabili senza kg
+// (c31 Ab Rollout: progredisce di reps e di range, il bilanciere non si carica).
+// Copia IDENTICA in workout-coach/coach_llm.py (TETTO_CARICO_CHIAVE, FINESTRA_CHIAVE):
+// si cambiano insieme.
+var TETTO_CARICO={'c51#macchina':110};
+var FINESTRA_REPS={'c51#macchina':[12,20]};
+var TETTO_REPS={'c51#macchina':20,'c31#bilanciere':15};
 function stepDi(id,modo){
  var bid=baseExId(id);
  if(STEP_ESERCIZIO[bid]!=null)return STEP_ESERCIZIO[bid];
@@ -1245,7 +1275,20 @@ function withCoachOverride(e){
  // di dire qualcosa.
  if(e.stima&&ov.band)ov.stima=ldDer||!!(cp&&cp.stima);
  if(ov.band)ov.band=snapBand(ov.band);
- if(!o&&!ov.band)return e;
+ // Tetto del pacco e finestra fissa (13/12/2026): valgono su qualunque strato abbia
+ // scritto il numero, coach compreso. Un piano a 125 su un pacco da 110 si legge 110.
+ var ckT=chiaveVar(e).k;
+ if(TETTO_CARICO[ckT]!=null){
+  var bT=bandNumOnly(ov.band||e.band||'');
+  if(bT!=null&&bT>TETTO_CARICO[ckT])ov.band=TETTO_CARICO[ckT]+'kg';
+ }
+ if(FINESTRA_REPS[ckT]){
+  var fw=FINESTRA_REPS[ckT],rr=+(ov.reps||e.reps)||0,rm=+(ov.repsMax||e.repsMax)||0;
+  if(rr<fw[0])ov.reps=fw[0];
+  if(rm<fw[1]||rm>fw[1])ov.repsMax=fw[1];
+  if((+ov.reps||rr)>ov.repsMax)ov.reps=fw[0];
+ }
+ if(!o&&!ov.band&&!Object.keys(ov).length)return e;
  return Object.assign({},e,ov);
 }
 function computeProgression(session){
@@ -1294,17 +1337,22 @@ function computeProgression(session){
      +posPrec+' dell\'ultimo aumento: confermalo da fondo seduta e salgo';
    } else if(allTop&&nSets>=2){
     if(pos!=null)entry.posAumento=pos;
-    if(hasBand){
-     entry.band=nextBandStep(cur,id,ck.modo);
+    var tKg=TETTO_CARICO[ck.k],nb=hasBand?nextBandStep(cur,id,ck.modo):null;
+    var alTetto=hasBand&&tKg!=null&&(bandNumOnly(nb)||0)>tKg;
+    if(hasBand&&!alTetto){
+     entry.band=nb;
      entry.note='+'+(attrezzatura()==='palestra'?stepDi(id,ck.modo):5)+'kg: chiuso il max ('+sets.join(',')+')';
     } else {
+     // Senza carico, oppure col pacco finito (TETTO_CARICO): la leva sono le reps.
+     if(alTetto)entry.band=tKg+'kg';
+     var tR=TETTO_REPS[ck.k]||25;
      var curTarget=prevProg.reps||target,curMax=prevProg.repsMax||max;
-     if(curMax>=25){
-      entry.note='Tetto reps raggiunto (25) — passa a variante più dura: chiuso il max ('+sets.join(',')+')';
+     if(curMax>=tR){
+      entry.note='Tetto reps raggiunto ('+tR+(alTetto?', pacco al massimo':'')+') — rallenta la discesa o passa a variante più dura: chiuso il max ('+sets.join(',')+')';
      } else {
-      entry.reps=Math.min(25,curTarget+2);
-      entry.repsMax=Math.min(25,curMax+2);
-      entry.note='+2 reps ('+entry.reps+'-'+entry.repsMax+'): chiuso il max ('+sets.join(',')+')';
+      entry.reps=Math.min(tR,curTarget+2);
+      entry.repsMax=Math.min(tR,curMax+2);
+      entry.note='+2 reps ('+entry.reps+'-'+entry.repsMax+')'+(alTetto?' al tetto del pacco ('+tKg+'kg)':'')+': chiuso il max ('+sets.join(',')+')';
      }
     }
    } else if(allBelow&&nSets>=2){
@@ -1513,6 +1561,22 @@ function migraMacchineCore(){
   console.log('[core-gym80] c51/c33/c41 -> macchina: '+tocco+' scritture');
  }catch(e){console.error('migraMacchineCore:',e);}
 }
+// F23 Twister ROTTA (13/12/2026, Simone): c33 torna al cavo sulla Cross Over (A21). La
+// migrazione del 05/11 aveva fissato varLast c33 = macchina, e conVariante continuerebbe a
+// cercare una variante che non c'e' piu' (ricade sulla riga base, ma il selettore resterebbe
+// su un modo morto). Marker NUOVO: il vecchio e' gia' acceso su ogni telefono.
+function migraTwisterRotto(){
+ try{
+  var fatti=S.aiDB._fix||{},MK='core_twister_rotto_20261213';
+  if(fatti[MK])return;
+  if(!S.aiDB.varLast)S.aiDB.varLast={};
+  S.aiDB.varLast.c33={modo:'cavo',date:dayKey(),updatedAt:new Date().toISOString()};
+  var segno={};segno[MK]=1;
+  S.aiDB._fix=Object.assign({},fatti,segno);
+  sv('ai',S.aiDB);
+  console.log('[core-gym80] c33 -> cavo (F23 rotta)');
+ }catch(e){console.error('migraTwisterRotto:',e);}
+}
 function dropSkipState(){
  var d=false;
  ['skipped','skipLog','skippedUpdatedAt'].forEach(function(k){if(k in S.aiDB){delete S.aiDB[k];d=true;}});
@@ -1629,7 +1693,26 @@ function buildCoreCircuit(idx,home,gaps,opts){
   core.push(Object.assign({},base,{id:e.id+'-L1',name:e.name+' · 1° lato',latoLabel:' · 1° lato',perSide:true}));
   core.push(Object.assign({},base,{id:e.id+'-L2',name:e.name+' · 2° lato',latoLabel:' · 2° lato',latoDesc:'CAMBIA LATO. ',perSide:true,desc:'CAMBIA LATO. '+base.desc}));
  });
+ if(!home&&!opts.zone)core=core.concat(buildFinisherPalestra(gaps));
  return{circuit:circuit,core:core,zone:zone};
+}
+function buildFinisherPalestra(gaps){
+ var out=[];
+ if(recoveryPhase()){gaps.push('finisher tappetino (recupero)');return out;}
+ var F=FINISHER_PALESTRA,es=[];
+ F.esercizi.forEach(function(f){var e=exById(f.id);if(e)es.push({e:e,time:f.time});else gaps.push('finisher '+f.id);});
+ if(!es.length)return out;
+ for(var g=1;g<=F.giri;g++){
+  if(g>1)out.push({id:'fbrk'+g,cat:'core',name:'RIPOSO',desc:'Fine giro '+(g-1)+' di '+F.giri+'. Respira.',muscles:'',isBreak:true,isCore:true,isTime:true,time:30,sets:1});
+  es.forEach(function(x){
+   var giro=' · giro '+g+'/'+F.giri;
+   var b=Object.assign({},x.e,{isCore:true,isTime:true,isFinisher:true,sets:1,time:x.time,reps:null,repsMax:null});
+   if(!x.e.perSide){out.push(Object.assign({},b,{id:x.e.id+'-F'+g,name:x.e.name+giro}));return;}
+   out.push(Object.assign({},b,{id:x.e.id+'-F'+g+'-L1',name:x.e.name+giro+' · 1° lato',latoLabel:' · 1° lato'}));
+   out.push(Object.assign({},b,{id:x.e.id+'-F'+g+'-L2',name:x.e.name+giro+' · 2° lato',latoLabel:' · 2° lato',latoDesc:'CAMBIA LATO. ',desc:'CAMBIA LATO. '+x.e.desc}));
+  });
+ }
+ return out;
 }
 // Finisher cardio: blocco corto in coda, ruota per giorno.
 // NESSUN CHIAMANTE dal 03/10/2026: tolto dalla palestra il 16/09 e dalla FULL-BODY il 03/10.
@@ -2087,6 +2170,7 @@ async function loadData(){
   migraS1AllaMacchina(); // una-tantum 20/09/2026 — s1: tre sedute alla macchina sotto la chiave dei manubri
   migraLegCurl(); // una-tantum 03/11/2026 — leg curl da l5#macchina a l11 + varianti di partenza gym80
   migraMacchineCore(); // una-tantum 05/11/2026 — F24/F23/obliqui come scelta fissa su c51/c33/c41
+  migraTwisterRotto(); // una-tantum 13/12/2026 — F23 rotta, c33 al cavo A21
   // Migrazione: ripristina da array nutrition legacy (preferisci dati reali su skipped)
   if(S.aiDB.nutrition&&S.aiDB.nutrition.length){
    S.aiDB.nutrition.forEach(function(n){
@@ -3348,7 +3432,7 @@ function logReps(n){
 // numero diverso da quello che stai usando) e il dato parte verso il coach. La precedenza
 // di `withCoachOverride` non si tocca: alla seduta dopo, se il coach ha scritto una band,
 // vince lui — che e' giusto, perche' ha letto questa correzione prima di scriverla.
-function baseExId(id){return (''+id).replace(/-L[12]$/,'');}    // c47-L1 e c47-L2 = stesso esercizio
+function baseExId(id){return (''+id).replace(/-L[12]$/,'').replace(/-F\d+$/,'');}    // c47-L1 e c47-L2 = stesso esercizio; c42-F2 = giro 2 del finisher
 // ± solo su una band con UN numero solo ("45kg"). Un aggregato di elastici ("15+10kg") non
 // ha un passo: sommare a ogni addendo darebbe un carico che non esiste nel cassetto.
 function bandNumOnly(band){var m=(''+band).match(/^\s*(\d+(?:[.,]\d+)?)\s*kg\s*$/i);return m?parseFloat(m[1].replace(',','.')):null;}
@@ -3422,6 +3506,7 @@ function propagaParallelo(baseId,modoSorgente,prima,dopo,daDerivato){
    if(Math.abs(base-cur)>st)base=cur;                   // toccata a mano: riparti dal vero
    var ideale=base*r;
    var kg=Math.max(st,Math.round(ideale/st)*st);kg=Math.round(kg*100)/100;
+   if(TETTO_CARICO[ck.k]!=null&&kg>TETTO_CARICO[ck.k])kg=TETTO_CARICO[ck.k];
    if(!S.aiDB.loads)S.aiDB.loads={};
    S.aiDB.loads[ck.k]={kg:String(kg),kgIdeale:Math.round(ideale*100)/100,name:v.name,attrezzo:v.modo,
                        date:dayKey(),updatedAt:new Date().toISOString(),derivato:modoSorgente};
