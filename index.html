@@ -167,7 +167,7 @@ function sessionDay(iso){
 // (h*, push-up, squat a corpo libero): li' il carico non si regola, la
 // progressione a reps e' l'unica che c'e' e il tetto resta 25.
 // Dettaglio: wiki Personale/allenamento/core-progressione-zone e app-briefing.
-const APP_BUILD='2026-12-13c · riprendi allenamento + timer che non si ferma in background'; // bump a ogni deploy → visibile in home per confermare l'aggiornamento
+const APP_BUILD='2026-12-13d · core alterna macchine/circuito'; // bump a ogni deploy → visibile in home per confermare l'aggiornamento
 const AI_PROXY_URL='https://workout.simonevisconti.it/api/ai-chat'; // FASE 4: proxy serve.py via Cloudflare Tunnel (sk-ant server-side, guardrail x-proxy-token)
 const DB={
  push:[
@@ -396,14 +396,11 @@ const DB={
    muscles:'Retto addominale',primary:'retto alto',attrezzo:'dischi',reps:8,repsMax:10,sets:3,band:'10kg',restSec:45,stima:true,
    varianti:[{modo:'cavo',name:'Crunch al Cavo in ginocchio',band:'45kg',video:'core-crunch-al-cavo-in-ginocchio.mp4',desc:'In ginocchio davanti al cavo alto, corda dietro la nuca. Arrotola la colonna portando i gomiti verso le cosce: e\' il retto che chiude, non le anche che si piegano. Bacino FERMO. E\' la flessione con il carico piu\' alto disponibile, ed e\' il motivo per cui resta fra le tre.'},
              {modo:'macchina',name:'Crunch alla Macchina',codice:'F24',band:'35kg',stima:true,reps:12,repsMax:20,video:'core-crunch-alla-macchina.mp4',desc:'Seduto, cuscinetto sul petto o maniglie sopra le spalle, bacino fermo sul sedile. Chiudi il busto verso il bacino arrotolando le vertebre, 1 secondo in contrazione, torna in 3 secondi CONTATI: la discesa e\' meta\' del lavoro. Il pacco finisce a 110 kg, quindi da li\' si sale di ripetizioni (12-20), non di peso. Il sedile tiene fermo tutto il resto: nessun modo di aiutarsi con le anche.'}]},
-  // c31 TORNA il 13/12/2026 (decisione Simone): entra nel core fisso di palestra al posto
-  // della F23 Twister, che e' rotta. Motivo: fra gli esercizi misurati e' tra i piu' alti
-  // sul retto (Escamilla 2006) ed e' anti-estensione, il core che a Simone piace. Stesso
-  // id di prima, cosi' il coach legge lo storico in fila. Il bilanciere non si carica:
-  // progredisce di reps (TETTO_REPS 15) e di range, quindi sta in CORE_CARICO_SENZA_BAND.
-  {id:'c31',cat:'core',zona:'B',name:'Ab Rollout con Bilanciere',video:'core-ab-rollout-bilanciere.mp4',
-   desc:'In ginocchio su un tappetino, mani sul bilanciere (dischi tondi) a larghezza spalle. Rotola in avanti tenendo il bacino in retroversione e la lombare PIATTA: il range e\' il carico, quindi vai avanti solo finche\' tieni. Appena la lombare si inarca sei andato oltre. Torna tirando con gli addominali, non con le spalle. Quando chiudi le reps, il passo successivo e\' rotolare piu\' lontano.',
-   muscles:'Core anteriore, Dorsali',primary:'core anteriore',attrezzo:'bilanciere',reps:8,repsMax:12,sets:3,restSec:60},
+  // (storia) c31 Ab Rollout con Bilanciere TORNATO il 13/12/2026 mattina al posto della F23
+  // Twister rotta, e RIUSCITO il 13/12 sera: in palestra non c'e' lo spazio per rotolare col
+  // bilanciere (Simone). L'anti-estensione del blocco macchine la tiene c57 Hollow hold con
+  // disco. Le chiavi c31 in TETTO_REPS e RECOVERY_MIN restano: innocue, e i TETTO_* devono
+  // restare identici a coach_llm.py. Storico intatto nel foglio.
   // (storia) c31 Ab Rollout con Bilanciere RITIRATO il 16/09/2026 (decisione Simone: via tutta la
   // zona B a carico). Al suo posto c47 Dead Bug al Cavo, che e' lo stesso anti-estensione
   // senza lo stress lombare del rollout e con il carico scelto al pacco pesi invece che dal
@@ -529,6 +526,17 @@ const DB={
    desc:'Plank alto sulle mani, piedi larghi quanto le spalle, un manubrio appoggiato di fianco. Passa la mano opposta sotto il corpo, aggancia il manubrio e trascinalo dall\'altro lato, poi torna in appoggio e cambia mano. Il bacino NON deve ruotare: e\' quello il carico. Se i fianchi si aprono verso il soffitto a ogni passaggio, allarga i piedi o scala il manubrio. Una rep = un passaggio.',
    muscles:'Core anti-estensione, Obliqui',primary:'core anteriore',attrezzo:'manubri',reps:8,repsMax:10,sets:3,band:'12kg',restSec:60,stima:true
    },
+  // c57 (13/12/2026, scelta di Simone sulle clip) — l'anti-estensione del blocco macchine,
+  // al posto di c31 che in palestra non ha spazio. Bocciati prima c47 (cavo e manubrio) e
+  // c48; al secondo giro non scelti c46 press al cavo e lo stir-the-pot sulla fitball.
+  // E' A TEMPO CON I KG, come era c40 Plank con disco: il tempo resta fermo e sale il disco,
+  // cosi' il coach ha una leva sola. Tre serie (buildCoreCircuit: un caricabile a tempo
+  // tiene le serie della riga, non i due giri del corpo libero). `noLast`: nel blocco fisso
+  // sta al 2° posto, lo scambio non scatta. Clip: Functional Bodybuilding, «Weighted
+  // Hollow Hold», YouTube aqet70KyAbk, da 4 s per 3,5 s, senza crop.
+  {id:'c57',cat:'core',zona:'B',name:'Hollow hold con disco',video:'core-hollow-hold-disco.mp4',time:25,noLast:true,
+   desc:'Supino, lombare INCOLLATA a terra, gambe tese sollevate di una spanna, disco tenuto a braccia tese oltre la testa. Tieni la posizione respirando corto, costole basse. Si progredisce col disco, non col tempo. Se la schiena si stacca da terra, il disco e\' troppo pesante oppure le braccia vanno piu\' vicine al petto: accorciare la leva e\' il modo di scalare senza cambiare esercizio. Il disco lo prendi da solo, e questo e\' cio\' che lo distingue da un hollow a corpo libero.',
+   muscles:'Core anti-estensione, Retto addominale',primary:'core anteriore',attrezzo:'dischi',band:'5kg',sets:3,restSec:60,stima:true},
   {id:'c49',cat:'core',zona:'F',name:'Renegade Row',video:'core-renegade-row.mp4',
    desc:'Plank alto con le mani sui manubri (esagonali se ci sono), piedi larghi. Rema un manubrio verso l\'anca tenendo l\'altro fianco INCOLLATO alla sua altezza: il busto non si apre, il bacino non ruota. Appoggia, cambia lato. Se per tirare devi girarti, il peso e\' troppo o i piedi sono troppo stretti. Una rep = un braccio. E\' l\'anti-rotazione che faceva il Pallof, ma sotto carico e con un lavoro di dorso in piu\'.',
    muscles:'Core anti-rotazione, Dorsali',primary:'anti-rotazione',attrezzo:'manubri',reps:8,repsMax:10,sets:3,band:'10kg',restSec:75,stima:true,
@@ -731,22 +739,67 @@ const CORE_ZONE={
 // cui carico era il corpo appeso alla sbarra, ed e' stato ritirato. Resta come punto di
 // aggancio: un esercizio che progredisce davvero ma non ha un `band` da scrivere va elencato
 // qui, altrimenti `corePool` lo tratta come corpo libero e non esce mai in palestra.
-const CORE_CARICO_SENZA_BAND=['c31'];
-// Routine fissa del core di palestra (05/11/2026), nell'ordine in cui si fa. Vedi buildCoreCircuit.
-const CORE_PALESTRA_FISSO=['c51','c31','c33','c41'];
+// 13/12/2026: c31 ha tenuto la riga mezza giornata ed e' uscito di nuovo; la lista torna vuota.
+const CORE_CARICO_SENZA_BAND=[];
+// Blocco macchine del core di palestra, nell'ordine in cui si fa. Vedi buildCoreCircuit.
+// DAL 13/12/2026 sera (Simone): una spinta per piano — flessione F24, anti-estensione col
+// disco, rotazione A21, estensione su panca 45°. c41 (fianchi) esce dal fisso ma resta nel
+// DB: il blocco ha un solo esercizio sui fianchi, il Woodchopper.
+const CORE_PALESTRA_FISSO=['c51','c57','c33','c50'];
 // FINISHER AL TAPPETINO (13/12/2026, Simone). Dopo le macchine, un circuito a corpo libero
 // fatto per DENSITA': nessuna pausa fra gli esercizi (solo gli 8 s di cambio), 30 s fra i
 // giri. Non sta qui per la difficolta' del singolo esercizio ma per la somma: la resistenza
 // del tronco non torna a pieno nemmeno con 9 minuti di pausa (PMC5360366), quindi esercizi
 // facili messi in fila si accumulano — e' cio' che Simone sentiva sulle sequenze al
-// tappetino. Solo esercizi che RESISTONO (niente crunch, verdetto 16/09). Tempi FISSI: e' un
-// protocollo, non una progressione, quindi niente coach e niente applyAdaptation (che
-// porterebbe sets a 2 e raddoppierebbe ogni stazione). In fase di recupero non esce.
+// tappetino. Solo esercizi che RESISTONO (niente crunch, verdetto 16/09). Niente coach e niente
+// applyAdaptation (che porterebbe sets a 2 e raddoppierebbe ogni stazione): dal 13/12 sera i
+// tempi delle stazioni `fermati` si adattano da soli coi secondi tenuti (tempoCircuito), gli
+// altri restano fissi. In fase di recupero non esce.
 // `time` = secondi di lavoro; sul Copenhagen sono PER LATO.
 // 13/12 sera, Simone sceglie sulla pagina con le clip: via body saw, side plank, hollow e
 // superman; dentro leva lunga, V-Up, Copenhagen e Windshield. Ordine prono -> supino ->
 // laterale -> supino; `c2` e' `noLast` e qui lo scambio automatico non c'e': l'ordine e' a mano.
-var FINISHER_PALESTRA={giri:3,esercizi:[{id:'c55',time:35},{id:'c2',time:35},{id:'c56',time:20},{id:'c3',time:35}]};
+// 13/12/2026 sera, feedback di Simone sull'anteprima (il nome per lui e' CIRCUITO; gli id
+// interni `-F<giro>`/`isFinisher` restano, sono nello storico e in baseExId):
+//  · `fermati:true` = durante il tempo c'e' il tasto «Fermato qui». Si salva quanto hai tenuto
+//    davvero; se non lo premi hai tenuto tutto il tempo. Da li' il tempo si adatta da solo
+//    alla seduta dopo (tempoCircuito), senza coach.
+//  · `sfinimento:true` = niente timer: fino a cedimento, poi scrivi quante ne hai fatte.
+//  · Il circuito parte da una schermata d'avvio con «Inizia» (passo `gate` in buildSteps):
+//    serve il tempo di prendere il tappetino, il timer non parte prima.
+var FINISHER_PALESTRA={giri:3,esercizi:[{id:'c55',time:35,fermati:true},{id:'c2',sfinimento:true},{id:'c56',time:20},{id:'c3',time:35,fermati:true}]};
+// Tempo adattivo delle stazioni con «Fermato qui». Guarda l'ULTIMO circuito fatto (per istante)
+// in cui la stazione c'era: tutti i giri tenuti pieni → +5 s; altrimenti la media dei secondi
+// tenuti, arrotondata ai 5. Sempre fra 20 e 60 s. Nessun dato → il tempo base della riga.
+var CIRC_PASSO=5,CIRC_MIN=20,CIRC_MAX=60;
+function tempoCircuito(id,base){
+ var best=null,bestT=-Infinity;
+ (S.history||[]).forEach(function(h){
+  var c=h&&h.circuito;if(!c)return;
+  var giri=Object.keys(c).map(function(k){return c[k];}).filter(function(x){return x&&x.base===id&&typeof x.tenuti==='number';});
+  if(!giri.length)return;
+  var t=new Date(h.date).getTime();if(isNaN(t))t=-1;
+  if(t>=bestT){bestT=t;best=giri;}
+ });
+ if(!best)return base;
+ var tempo=best[0].tempo||base;
+ var nuovo;
+ if(best.every(function(x){return x.tenuti>=x.tempo;}))nuovo=tempo+CIRC_PASSO;
+ else{var m=best.reduce(function(a,x){return a+Math.min(x.tenuti,x.tempo);},0)/best.length;nuovo=Math.round(m/CIRC_PASSO)*CIRC_PASSO;}
+ return Math.max(CIRC_MIN,Math.min(CIRC_MAX,nuovo));
+}
+// Reps dell'ultimo circuito per una stazione a sfinimento: solo da mostrare («l'ultima volta 12 · 10 · 9»).
+function repsUltimoCircuito(id){
+ var best=null,bestT=-Infinity;
+ (S.history||[]).forEach(function(h){
+  var c=h&&h.circuito;if(!c)return;
+  var r=Object.keys(c).sort().map(function(k){return c[k];}).filter(function(x){return x&&x.base===id&&typeof x.reps==='number';});
+  if(!r.length)return;
+  var t=new Date(h.date).getTime();if(isNaN(t))t=-1;
+  if(t>=bestT){bestT=t;best=r;}
+ });
+ return best?best.map(function(x){return x.reps;}):null;
+}
 function coreCaricabile(e){return !!e.band||CORE_CARICO_SENZA_BAND.indexOf(e.id)>=0;}
 // Pool di una zona, separato nei due lati. Ordinato per id = ordine stabile e ripetibile:
 // la rotazione deve dipendere dal giorno, non dall'ordine in cui il DB e' scritto.
@@ -934,7 +987,7 @@ const RECOVERY_MIN={p1:3,p2:3,p3:2,p4:1,p5:3,p6:1,p7:2,p10:2,p11:1,
  // l'esercizio spinge su pressione intra-addominale e testa in basso, non quanto e' duro.
  c47:3,c48:3,                                         // a terra, collo neutro: gemelli di c37 e c42
  c49:9,c50:9,                                         // rematore in plank e estensione carica a testa in giu'
- c51:9,c52:9,c41:9,c31:9};                            // c31 rollout: anti-estensione a leva lunga                                  // carico pieno o gambe sospese: mai in recupero
+ c51:9,c52:9,c41:9,c31:9,c57:9};                            // c31 rollout: anti-estensione a leva lunga                                  // carico pieno o gambe sospese: mai in recupero
 // 16/09/2026, secondo giro (verdetto di Simone sulla pagina di review): fuori c30, c34, c44,
 // c38, c45 — dentro c51 Sit-up su panca (A), c33 Cable Woodchopper che torna (D), c52 Leg
 // Raise su panca (C), c53 Plank con gamba alta e c54 Superman (F, ramo casa). Le chiavi si
@@ -1619,19 +1672,29 @@ function buildCoreCircuit(idx,home,gaps,opts){
  // avanza di un esercizio a ogni seduta fatta — non a ogni giro di tre circuiti.
  var rot=opts.rot!=null?opts.rot:Math.floor(idx/nC);
  var zone=opts.zone||circuit.zone||[];
- // DAL 05/11/2026 il core di PALESTRA e' una routine fissa di tre macchine gym80, sempre le
- // stesse e sempre in quest'ordine (decisione Simone): F24 Abdominal Press (A), F23 Twister
- // (D), macchina degli obliqui (E). Le zone B, C, F in palestra non escono piu': il resto del
- // DB.core resta per il CORE CASA e la FULL BODY. La variante macchina la mette varLast
- // (migraMacchineCore). `opts.zone` (una zona sola) segue ancora la strada vecchia.
+ // DAL 05/11/2026 il core di PALESTRA e' una routine fissa (CORE_PALESTRA_FISSO), sempre gli
+ // stessi esercizi e sempre in quest'ordine. Nata come tre macchine gym80; dal 13/12/2026 e'
+ // F24 + hollow col disco + A21 + back extension (vedi la lista). Il resto del DB.core resta
+ // per il CORE CASA e la FULL BODY. La variante macchina la mette varLast (migraMacchineCore).
+ // `opts.zone` (una zona sola) segue ancora la strada vecchia.
+ // ALTERNANZA (13/12/2026, Simone): un giorno il blocco macchine, un giorno il finisher al
+ // tappetino, mai tutti e due. Decide coreGiornoPalestra() dallo storico. `opts.coreGiorno`
+ // lo forza ('macchine'|'finisher'): serve all'anteprima, l'app non lo passa.
+ var giornoCore=null;
  if(!home&&!opts.zone){
-  zone=CORE_PALESTRA_FISSO.map(function(id){var e=exById(id);return e?e.zona:'?';});
+  giornoCore=opts.coreGiorno||coreGiornoPalestra();
+  // In fase di recupero il finisher non esce (buildFinisherPalestra): quel giorno passa alle
+  // macchine, che recoveryAllows filtra una per una. Oggi tutte e quattro hanno
+  // RECOVERY_MIN 9, quindi in recupero il core di palestra resta vuoto, come prima del 13/12.
+  if(giornoCore==='finisher'&&recoveryPhase())giornoCore='macchine';
+  zone=giornoCore==='macchine'?CORE_PALESTRA_FISSO.map(function(id){var e=exById(id);return e?e.zona:'?';}):[];
  }
  var picks=[];
- if(!home&&!opts.zone)CORE_PALESTRA_FISSO.forEach(function(id,i){
+ if(giornoCore==='finisher'){}
+ else if(!home&&!opts.zone)CORE_PALESTRA_FISSO.forEach(function(id,i){
   var e=exById(id);
   if(!e||!recoveryAllows(e)){gaps.push('core palestra '+id+(recoveryPhase()?' (recupero)':''));return;}
-  // Niente RIPOSO fra le tre macchine (05/11/2026, Simone): il recupero sta gia' nel
+  // Niente RIPOSO fra gli esercizi del blocco (05/11/2026, Simone): il recupero sta gia' nel
   // restSec delle serie, la pausa di blocco aveva senso fra zone diverse.
   picks.push(e);
  });
@@ -1697,8 +1760,10 @@ function buildCoreCircuit(idx,home,gaps,opts){
   // scartata in silenzio. Il core era muto in entrambe le direzioni — non mandava segnale
   // e non riceveva comando — ed e' il motivo per cui non e' progredito di un secondo in
   // 69 giorni.
+  // Un caricabile A TEMPO (c57, 13/12/2026) tiene le serie della riga come quelli a reps:
+  // il disco sale solo se ci sono tre serie confrontabili. I due giri restano al corpo libero.
   var base=applyAdaptation(withCoachOverride(Object.assign({},e,{
-   isCore:true,isTime:isT,sets:isT?(e.perSide?1:giri):(e.sets||3)})));
+   isCore:true,isTime:isT,sets:isT?(e.perSide?1:(coreCaricabile(e)?(e.sets||3):giri)):(e.sets||3)})));
   if(!isT||!e.perSide){core.push(base);return;}
   // `latoLabel`/`latoDesc` (16/09/2026): il lato e' una proprieta' dello SLOT, non del nome.
   // Serve a `cambiaVariante`, che riscrive nome e descrizione con quelli della variante: senza
@@ -1707,20 +1772,43 @@ function buildCoreCircuit(idx,home,gaps,opts){
   core.push(Object.assign({},base,{id:e.id+'-L1',name:e.name+' · 1° lato',latoLabel:' · 1° lato',perSide:true}));
   core.push(Object.assign({},base,{id:e.id+'-L2',name:e.name+' · 2° lato',latoLabel:' · 2° lato',latoDesc:'CAMBIA LATO. ',perSide:true,desc:'CAMBIA LATO. '+base.desc}));
  });
- if(!home&&!opts.zone)core=core.concat(buildFinisherPalestra(gaps));
- return{circuit:circuit,core:core,zone:zone};
+ if(giornoCore==='finisher')core=buildFinisherPalestra(gaps);
+ return{circuit:circuit,core:core,zone:zone,giornoCore:giornoCore};
+}
+// Quale core tocca oggi in palestra (13/12/2026). Si guarda l'ULTIMA seduta di palestra che
+// aveva il core: se aveva il finisher oggi le macchine, altrimenti il finisher. Le sedute
+// senza core (recupero pieno, FULL BODY, casa, CORE CASA) si saltano: non spostano il turno.
+// Storico vuoto → macchine. Ultima per ISTANTE (Date), non per posizione: lo storico si fonde
+// fra telefono e store e l'ordine dell'array non e' garantito. Il finisher si riconosce da
+// `isFinisher` o dall'id `-F<giro>` (baseExId lo sa gia'). Conta la seduta PIANIFICATA
+// (`exercises` = S.wEx): un core saltato a meta' sposta il turno lo stesso.
+function coreGiornoPalestra(){
+ var best=null,bestT=-Infinity;
+ (S.history||[]).forEach(function(h){
+  if(!h||tipoSeduta(h)!=='gym')return;
+  var ex=h.exercises||[];
+  var fin=ex.some(function(e){return e&&(e.isFinisher||/-F\d+(-L[12])?$/.test(String(e.id)));});
+  var core=fin||ex.some(function(e){return e&&e.isCore&&!e.isBreak;});
+  if(!core)return;
+  var t=new Date(h.date).getTime();
+  if(isNaN(t))t=-1;
+  if(t>=bestT){bestT=t;best=fin;}
+ });
+ if(best===null)return 'macchine';
+ return best?'macchine':'finisher';
 }
 function buildFinisherPalestra(gaps){
  var out=[];
- if(recoveryPhase()){gaps.push('finisher tappetino (recupero)');return out;}
+ if(recoveryPhase()){gaps.push('circuito al tappetino (recupero)');return out;}
  var F=FINISHER_PALESTRA,es=[];
- F.esercizi.forEach(function(f){var e=exById(f.id);if(e)es.push({e:e,time:f.time});else gaps.push('finisher '+f.id);});
+ F.esercizi.forEach(function(f){var e=exById(f.id);if(e)es.push({e:e,f:f,time:f.sfinimento?null:(f.fermati?tempoCircuito(f.id,f.time):f.time)});else gaps.push('circuito '+f.id);});
  if(!es.length)return out;
  for(var g=1;g<=F.giri;g++){
   if(g>1)out.push({id:'fbrk'+g,cat:'core',name:'RIPOSO',desc:'Fine giro '+(g-1)+' di '+F.giri+'. Respira.',muscles:'',isBreak:true,isCore:true,isTime:true,time:30,sets:1});
   es.forEach(function(x){
    var giro=' · giro '+g+'/'+F.giri;
-   var b=Object.assign({},x.e,{isCore:true,isTime:true,isFinisher:true,sets:1,time:x.time,reps:null,repsMax:null});
+   var b=Object.assign({},x.e,{isCore:true,isTime:!x.f.sfinimento,isFinisher:true,sets:1,time:x.time,reps:null,repsMax:null,
+    fermati:!!x.f.fermati,sfinimento:!!x.f.sfinimento,tempoBase:x.f.time||null});
    if(!x.e.perSide){out.push(Object.assign({},b,{id:x.e.id+'-F'+g,name:x.e.name+giro}));return;}
    out.push(Object.assign({},b,{id:x.e.id+'-F'+g+'-L1',name:x.e.name+giro+' · 1° lato',latoLabel:' · 1° lato'}));
    out.push(Object.assign({},b,{id:x.e.id+'-F'+g+'-L2',name:x.e.name+giro+' · 2° lato',latoLabel:' · 2° lato',latoDesc:'CAMBIA LATO. ',desc:'CAMBIA LATO. '+x.e.desc}));
@@ -1962,8 +2050,18 @@ function genFullBody(){
   home:true,fullBody:true};
 }
 function buildSteps(all){
- var s=[];
+ var s=[],gate=false;
  all.forEach(function(ex,ei){
+  // SCHERMATA D'AVVIO DEL CIRCUITO (13/12/2026, Simone): prima del primo esercizio del
+  // circuito un passo che aspetta «Inizia». autoDur(gate) e' null, quindi catchUp ci si
+  // ferma e il timer non parte finche' non lo premi.
+  if(ex.isFinisher&&!ex.isBreak&&!gate){gate=true;s.push({type:'gate',isCoreGate:true,nextName:ex.name,nextCodice:ex.codice||''});}
+  if(ex.isCore&&ex.isFinisher&&ex.sfinimento){
+   // A SFINIMENTO nel circuito: un passo solo, poi le reps, poi gli 8 s di cambio come gli altri.
+   s.push({type:'work',ex:ex,exIdx:ei,setNum:1,totalSets:1});
+   if(ei<all.length-1&&!all[ei+1].isBreak)s.push({type:'rest',dur:8,isTransition:true,nextName:all[ei+1].name});
+   return;
+  }
   if(ex.isCore){
    // 16/09/2026: via la schermata ADDOMINALI e il countdown di 10s che la seguiva. In
    // palestra il core e' fatto di caricabili, cioe' di esercizi con serie e reps come gli
@@ -1982,7 +2080,7 @@ function buildSteps(all){
      s.push({type:'work',ex:ex,exIdx:ei,setNum:g,totalSets:tr});
      if(g<tr)s.push({type:'rest',dur:(ex.restSec||30),isCoreBreak:true,nextName:ex.name,nextCodice:ex.codice||''});
     }
-    if(ei<all.length-1&&!all[ei+1].isBreak&&all[ei+1].isTime){
+    if(ei<all.length-1&&!all[ei+1].isBreak&&(all[ei+1].isTime||all[ei+1].isFinisher)){
      // 8s transizione verso prossimo esercizio a tempo
      s.push({type:'rest',dur:8,isTransition:true,nextName:all[ei+1]?all[ei+1].name:''});
     } else if(ei<all.length-1&&!all[ei+1].isBreak){
@@ -3068,7 +3166,7 @@ function launchWorkout(){
  // libero e CORE CASA (nessuna delle due lo consuma — il giorno previsto slitta).
  var w=S.wMode==='corecasa'?genCoreCasa():(S.wMode==='fullbody'?genFullBody():genWorkout(S.splitIdx,{home:false}));
  S.wSplit=w.split;S.wEx=w.all;S.wSteps=buildSteps(w.all);
- S.wStepIdx=0;S.wSets=0;S.wStartTime=Date.now();S.wTimerKey='';S.wReps={};S.wAwaitReps=false;S.wRepsSotto=false;
+ S.wStepIdx=0;S.wSets=0;S.wStartTime=Date.now();S.wTimerKey='';S.wReps={};S.wCirc={};S.wAwaitReps=false;S.wRepsSotto=false;
  S.wAlt={};S.wGaps=w.gaps||[];S.wLivello=w.livello||'';
  S.trialMode=false;
  go('workout');
@@ -3107,7 +3205,7 @@ function startTrialWorkout(){
  var idx=(S.splitIdx+Math.floor(Math.random()*(PLAN.length-1))+1)%PLAN.length;
  var w=genWorkout(idx,{home:false});
  S.wSplit=w.split;S.wEx=w.all;S.wSteps=buildSteps(w.all);
- S.wStepIdx=0;S.wSets=0;S.wStartTime=Date.now();S.wTimerKey='';S.wReps={};S.wAwaitReps=false;S.wRepsSotto=false;
+ S.wStepIdx=0;S.wSets=0;S.wStartTime=Date.now();S.wTimerKey='';S.wReps={};S.wCirc={};S.wAwaitReps=false;S.wRepsSotto=false;
  S.wAlt={};S.wGaps=w.gaps||[];
  S.trialMode=true;
  go('workout');
@@ -3182,6 +3280,20 @@ function rWorkout(){
  // `isCore` tolto dalla guardia il 23/08/2026: era il modo in cui il core dichiarava
  // "niente input reps", ma la cosa vera che lo dice e' `isTime`. I core a carico
  // chiedono le reps come i principali — e' da li' che nasce il segnale di ritorno.
+ if(S.wAwaitReps&&step.type==='work'&&step.ex&&step.ex.sfinimento){
+  // Circuito, a sfinimento: un numero libero, niente target ne' max. Da 1 a 40.
+  var cx=step.ex,griglia='';
+  for(var cn=1;cn<=40;cn++)griglia+='<button class="btn" style="flex:0 0 calc(20% - 7px);padding:14px 0;margin:0;background:#141417;border:2px solid #f59e0b55;color:#fff;font-size:19px;font-weight:700" onclick="logRepsCirc('+cn+')">'+cn+'</button>';
+  var ult=repsUltimoCircuito(baseExId(cx.id));
+  return '<div style="display:flex;flex-direction:column;justify-content:center;min-height:100vh;background:#09090b;padding:20px;gap:12px">'
+   +'<div style="text-align:center;margin-bottom:6px">'
+   +'<div class="font-display" style="font-size:26px;font-weight:700;text-transform:uppercase">'+cx.name+'</div>'
+   +'<div class="lbl" style="margin-top:6px;color:#f59e0b">Quante ne hai fatte?</div>'
+   +(ult?'<div style="color:#71717a;font-size:12px;margin-top:4px">L\'ultima volta: '+ult.join(' · ')+'</div>':'')
+   +'</div>'
+   +'<div style="display:flex;gap:8px;flex-wrap:wrap">'+griglia+'</div>'
+   +'</div>';
+ }
  if(S.wAwaitReps&&step.type==='work'&&step.ex&&!step.ex.isTime){
   var rx=step.ex,lo=rx.reps||8,hi=rx.repsMax||lo,nums='';
   // SOTTO TARGET IN DUE SCHERMI (30/08/2026). Fino a oggi "‹ sotto le N" chiamava
@@ -3218,6 +3330,24 @@ function rWorkout(){
    +'</div>';
  }
 
+ // ── CIRCUITO: schermata d'avvio, aspetta «Inizia» ──────────────────────────
+ if(step.type==='gate'){
+  var gEs=FINISHER_PALESTRA.esercizi.map(function(f){
+   var e=exById(f.id);if(!e)return '';
+   var mis=f.sfinimento?'a sfinimento':(f.fermati?tempoCircuito(f.id,f.time):f.time)+' s'+(e.perSide?' per lato':'');
+   return '<div style="display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid #27272a"><span style="color:#d4d4d8;font-size:14px;text-align:left">'+e.name+'</span><span style="color:#f59e0b;font-size:13px;white-space:nowrap">'+mis+'</span></div>';
+  }).join('');
+  return '<div class="center" style="background:#09090b;padding:20px">'
+   +'<div style="position:absolute;top:0;left:0;right:0"><div class="pb"><div class="pbf" style="width:'+Math.round(prog*100)+'%;background:#f59e0b"></div></div></div>'
+   +'<div style="color:#f59e0b;font-size:11px;letter-spacing:2px;margin-bottom:8px">CORE DI OGGI</div>'
+   +'<div class="font-display" style="font-size:34px;font-weight:700;margin-bottom:6px">CIRCUITO</div>'
+   +'<div style="color:#a1a1aa;font-size:14px;line-height:1.5;max-width:320px;margin-bottom:16px">Prendi il tappetino e mettiti comodo. Il timer parte quando premi Inizia.</div>'
+   +'<div style="width:100%;max-width:320px;margin-bottom:8px">'+gEs+'</div>'
+   +'<div style="color:#71717a;font-size:12px;max-width:320px;margin-bottom:22px">'+FINISHER_PALESTRA.giri+' giri · 8 s per cambiare · 30 s fra i giri</div>'
+   +'<button class="btn" style="background:#f59e0b;color:#000;width:auto;padding:16px 48px;margin-bottom:12px;font-size:18px;font-weight:800" onclick="startCircuito()">Inizia</button>'
+   +'<button class="btn-ghost" style="width:auto;padding:10px 20px;color:#52525b;font-size:12px" onclick="skipCoreCircuit()">Salta circuito ›</button>'
+   +'</div>';
+ }
  // ── REST: transizione core (8s), pausa core (30s), riposo normale ───────────
  if(step.type==='rest'){
   if(step.isTransition){
@@ -3262,7 +3392,7 @@ function rWorkout(){
  // (serie, target/max, tasto SET COMPLETATO), che e' gia' ambra perche' `ac` guarda
  // `isCore`. Una schermata con un countdown e nessun posto dove scrivere le reps e'
  // esattamente il motivo per cui il core non ha mai mandato un dato.
- if(ex.isCore&&ex.isTime){
+ if(ex.isCore&&(ex.isTime||ex.sfinimento)){
   // Conta solo gli esercizi reali (no pause) per il progresso del circuito
   var visti={},coreSteps=[];
   S.wSteps.forEach(function(s){
@@ -3273,18 +3403,23 @@ function rWorkout(){
   var coreTotal=coreSteps.length;
   return '<div style="display:flex;flex-direction:column;height:100vh;background:#09090b;align-items:center;justify-content:center;text-align:center;padding:18px;position:relative">'
    +'<div style="position:absolute;top:0;left:0;right:0"><div class="pb"><div class="pbf" style="width:'+Math.round(prog*100)+'%;background:#f59e0b"></div></div></div>'
-   +'<div style="color:#f59e0b;font-size:10px;letter-spacing:2px;margin-bottom:6px">CORE · '+(coreIdx+1)+'/'+coreTotal+(step.totalSets>1?' · GIRO '+step.setNum+'/'+step.totalSets:'')+'</div>'
+   +'<div style="color:#f59e0b;font-size:10px;letter-spacing:2px;margin-bottom:6px">'+(ex.isFinisher?'CIRCUITO':'CORE · '+(coreIdx+1)+'/'+coreTotal+(step.totalSets>1?' · GIRO '+step.setNum+'/'+step.totalSets:''))+'</div>'
    +'<div style="font-size:24px;font-weight:900;line-height:1.2;margin-bottom:4px;max-width:300px">'+ex.name+codiceHtml(ex,12)+'</div>'
    +'<div style="color:#71717a;font-size:12px;margin-bottom:14px;max-width:280px;line-height:1.4">'+ex.muscles+'</div>'
    +(ex.video?'<div style="width:230px;max-width:74vw;margin-bottom:14px">'+mediaHtml(ex)+'</div>':'')
-   +'<div id="wt-core-timer" style="font-size:84px;font-weight:900;font-family:monospace;color:#f59e0b;line-height:1;margin-bottom:4px">'+S.wTimer+'</div>'
-   +'<div style="color:#52525b;font-size:11px;margin-bottom:18px">secondi</div>'
+   +(ex.sfinimento
+    ?'<div style="font-size:30px;font-weight:900;color:#f59e0b;line-height:1.1;margin-bottom:4px">FINO A CEDIMENTO</div>'
+     +'<div style="color:#52525b;font-size:11px;margin-bottom:18px">conta le ripetizioni pulite</div>'
+    :'<div id="wt-core-timer" style="font-size:84px;font-weight:900;font-family:monospace;color:#f59e0b;line-height:1;margin-bottom:4px">'+S.wTimer+'</div>'
+     +'<div style="color:#52525b;font-size:11px;margin-bottom:18px">secondi</div>')
    +'<div style="background:#18181b;border-radius:14px;padding:10px 16px;max-width:300px;margin-bottom:20px">'
    +'<p style="color:#a1a1aa;font-size:12px;line-height:1.5;margin:0">'+ex.desc+'</p>'
    +'</div>'
+   +(ex.fermati?'<button class="btn" style="background:#141417;border:2px solid #f59e0b;color:#f59e0b;width:auto;padding:14px 36px;margin:0 0 12px;font-size:16px;font-weight:800" onclick="fermatoQui()">Fermato qui</button>':'')
+   +(ex.sfinimento?'<button class="btn" style="background:#f59e0b;color:#000;width:auto;padding:16px 40px;margin:0 0 12px;font-size:17px;font-weight:800" onclick="workoutDone()">Finito · scrivi quante</button>':'')
    +'<div style="display:flex;gap:10px;justify-content:center">'
-   +'<button id="core-pause-btn" class="btn-ghost" style="width:auto;padding:12px 28px" onclick="pauseCore()">'+(S.wPaused?'▶ Riprendi':'Pausa')+'</button>'
-   +'<button class="btn-ghost" style="width:auto;padding:12px 20px;color:#52525b;font-size:12px" onclick="skipCoreCircuit()">Salta core ›</button>'
+   +(ex.sfinimento?'':'<button id="core-pause-btn" class="btn-ghost" style="width:auto;padding:12px 28px" onclick="pauseCore()">'+(S.wPaused?'▶ Riprendi':'Pausa')+'</button>')
+   +'<button class="btn-ghost" style="width:auto;padding:12px 20px;color:#52525b;font-size:12px" onclick="skipCoreCircuit()">'+(ex.isFinisher?'Salta circuito ›':'Salta core ›')+'</button>'
    +'</div>'
    +'</div>';
  }
@@ -3439,7 +3574,7 @@ function catchUp(){
  var st=S.wSteps[S.wStepIdx],now=Date.now(),moved=false;
  while(st&&S.wTimerKey===timerKey()&&S.wEndAt&&now>=S.wEndAt){
   if(autoDur(st)==null)break;
-  if(st.type==='work')S.wSets++;
+  if(st.type==='work'){S.wSets++;if(st.ex&&st.ex.fermati)segnaTenuta(st.ex,st.ex.time);}
   var end=S.wEndAt;
   S.wSkipAsk=null;if(S.wAltMsg&&S.wAltMsg.indexOf('Ripreso')===0)S.wAltMsg='';
   S.wStepIdx++;moved=true;
@@ -3678,6 +3813,26 @@ function setLoad(id){
  sv('ai',S.aiDB);render();
 }
 function skipRest(){clearInterval(TI);advStep();}
+// ─── CIRCUITO: dati per giro (13/12/2026) ──────────────────────────────────────
+function segnaTenuta(ex,sec){
+ if(!S.wCirc)S.wCirc={};
+ S.wCirc[ex.id]={base:baseExId(ex.id),name:ex.name,tempo:ex.time,tenuti:Math.max(0,Math.min(ex.time,Math.round(sec)))};
+}
+function fermatoQui(){
+ var st=S.wSteps[S.wStepIdx];if(!st||st.type!=='work'||!st.ex||!st.ex.fermati)return;
+ clearInterval(TI);
+ var held=st.ex.time-Math.max(0,Math.ceil((S.wEndAt-Date.now())/1000));
+ if(S.wPaused)held=st.ex.time-S.wTimer;
+ S.wPaused=false;
+ segnaTenuta(st.ex,held);
+ S.wSets++;advStep();
+}
+function startCircuito(){clearInterval(TI);advStep();}
+function logRepsCirc(n){
+ var st=S.wSteps[S.wStepIdx];var ex=st&&st.ex;
+ if(ex){if(!S.wCirc)S.wCirc={};S.wCirc[ex.id]={base:baseExId(ex.id),name:ex.name,reps:n};}
+ S.wAwaitReps=false;S.wRepsSotto=false;S.wSets++;advStep();
+}
 function pauseCore(){S.wPaused=true;var e=document.getElementById('core-pause-btn');if(e){e.textContent='▶ Riprendi';e.onclick=resumeCore;}}
 function resumeCore(){S.wPaused=false;var e=document.getElementById('core-pause-btn');if(e){e.textContent='Pausa';e.onclick=pauseCore;}}
 function wBack(){
@@ -3691,6 +3846,7 @@ function wBack(){
   // pop dell'ultima, non taglio su setNum: una copia spostata da «Cambia ordine» riparte da serie 1
   // ma si porta dietro le reps gia' fatte, e un taglio le cancellerebbe.
   if(rr&&rr.reps&&rr.reps.length)rr.reps.pop();
+  if(pe&&S.wCirc&&S.wCirc[pe.id])delete S.wCirc[pe.id];
   S.wStepIdx=prev;S.wSets=Math.max(0,S.wSets-1);render();}
  else go('home');
 }
@@ -3854,6 +4010,10 @@ function finishWorkout(){
  if(S.trialMode){S.trialMode=false;clearWorkDraft();go('home');return;}
  var dur=Math.round((Date.now()-S.wStartTime)/60000)||1;
  S.pending={split:S.wSplit,exercises:S.wEx,sets:S.wSets,duration:dur,reps:S.wReps||{}};
+ // `circuito` (13/12/2026): secondi tenuti e reps a sfinimento del circuito al tappetino, per
+ // giro. Campo a se', NON dentro `reps`: li' computeProgression e il coach li leggerebbero
+ // come serie di c2/c55 e muoverebbero la progressione del core di casa.
+ if(S.wCirc&&Object.keys(S.wCirc).length)S.pending.circuito=S.wCirc;
  if(S.homeMode)S.pending.home=true; // marca la seduta come fatta a casa: spiega al coach perché non ci sono kg
  // `tipo` (03/10/2026): quale ramo e' stato. Ne vive la rotazione propria di FULL-BODY e
  // CORE CASA (vedi tipoSeduta), e il coach li distingue dalla palestra.
@@ -5043,7 +5203,7 @@ function saveWorkDraft(){
     at:new Date().toISOString(),view:'workout',
     wSplit:S.wSplit,wEx:S.wEx,
     wSteps:S.wSteps.map(function(st){var c=Object.assign({},st);delete c.ex;return c;}),
-    wStepIdx:S.wStepIdx,wSets:S.wSets,wStartTime:S.wStartTime,wReps:S.wReps||{},
+    wStepIdx:S.wStepIdx,wSets:S.wSets,wStartTime:S.wStartTime,wReps:S.wReps||{},wCirc:S.wCirc||{},
     wAwaitReps:!!S.wAwaitReps,wAlt:S.wAlt||{},wGaps:S.wGaps||[],wLivello:S.wLivello||'',
     wMode:S.wMode||'gym',homeMode:!!S.homeMode,preWQAns:S.preWQAns||{}
    }));
@@ -5076,7 +5236,7 @@ function resumeWorkDraft(){
  S.wSplit=d.wSplit;S.wEx=d.wEx;
  S.wSteps=d.wSteps.map(function(st){if(typeof st.exIdx==='number'&&S.wEx[st.exIdx])st.ex=S.wEx[st.exIdx];return st;});
  S.wStepIdx=Math.min(d.wStepIdx||0,S.wSteps.length-1);S.wSets=d.wSets||0;
- S.wStartTime=d.wStartTime||Date.now();S.wReps=d.wReps||{};
+ S.wStartTime=d.wStartTime||Date.now();S.wReps=d.wReps||{};S.wCirc=d.wCirc||{};
  S.wAwaitReps=!!d.wAwaitReps;S.wRepsSotto=false;
  S.wAlt=d.wAlt||{};S.wGaps=d.wGaps||[];S.wLivello=d.wLivello||'';
  S.wAltMsg='Ripreso da dove eri: il passo in corso riparte da capo.';
@@ -5734,7 +5894,7 @@ function skipCoreCircuit(){
  var next=-1;
  for(var i=S.wStepIdx+1;i<S.wSteps.length;i++){
   var s=S.wSteps[i];
-  var isCore=(s.type==='work'&&s.ex&&s.ex.isCore)||s.isCoreBreak||s.isTransition||s.isCoreRest;
+  var isCore=(s.type==='work'&&s.ex&&s.ex.isCore)||s.isCoreBreak||s.isTransition||s.isCoreRest||s.isCoreGate;
   if(!isCore){next=i;break;}
  }
  if(next===-1){finishWorkout();}
