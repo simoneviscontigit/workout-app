@@ -167,7 +167,7 @@ function sessionDay(iso){
 // (h*, push-up, squat a corpo libero): li' il carico non si regola, la
 // progressione a reps e' l'unica che c'e' e il tetto resta 25.
 // Dettaglio: wiki Personale/allenamento/core-progressione-zone e app-briefing.
-const APP_BUILD='2026-12-13b · finisher tappetino: leva lunga, V-Up, Copenhagen, Windshield'; // bump a ogni deploy → visibile in home per confermare l'aggiornamento
+const APP_BUILD='2026-12-13c · riprendi allenamento + timer che non si ferma in background'; // bump a ogni deploy → visibile in home per confermare l'aggiornamento
 const AI_PROXY_URL='https://workout.simonevisconti.it/api/ai-chat'; // FASE 4: proxy serve.py via Cloudflare Tunnel (sk-ant server-side, guardrail x-proxy-token)
 const DB={
  push:[
@@ -2178,6 +2178,7 @@ async function loadData(){
   _loadSH();
   if(!S.aiDB.profile)S.aiDB.profile={peso:74,altezza:182,eta:30,obiettivo:'massa'};
   S.nutDraft=loadNutDraft(); // compilazione interrotta da un riavvio: la home la offre indietro
+  S.workDraft=loadWorkDraft(); // allenamento interrotto da una chiusura dell'app: la home lo offre indietro
   if(typeof recoveryInit==='function')recoveryInit(); // modalità recupero: init una-tantum + auto-uscita g30
   dropSkipState(); // la lista dei banditi non esiste più: ripulisce i residui locali e, al primo sync, il blob
  fixProgressioneFossile(); // una-tantum 19/09/2026 (p4, r6) — vedi FIX_PROGRESSION
@@ -2740,6 +2741,8 @@ function render(){
  var app=document.getElementById('app');
  try{document.body.classList.toggle('recovery',!!(S.aiDB&&S.aiDB.recoveryMode&&S.aiDB.recoveryMode.active));}catch(e){} // tema ciano se modalità recupero attiva
  if(S.view==='nutrition'&&typeof saveNutDraft==='function')saveNutDraft(); // bozza su disco a ogni passo
+ saveWorkDraft(); // allenamento in corso su disco a ogni passo (13/12/2026): iOS chiude la PWA e si ripartiva da zero
+ releaseVideos(app);
  if(S.preWorkoutCheck){app.innerHTML=rPreWorkoutCheck();updateFloatAI();return;}
  var map={home:rHome,workout:rWorkout,post_quiz:rPQ,nutrition:rNut,history:rHist,ai:rAI,meal_photo:rMealPhoto,profile:rProfile};
  app.innerHTML=(map[S.view]||rHome)();
@@ -2774,6 +2777,19 @@ async function skipDay(){
 // e la perdita di un dato non deve dipendere dal fatto che uno vada a cercarla.
 function rAlerts(){
  var out='';
+ var wd=S.workDraft;
+ if(wd&&!(S.view==='workout'||S.view==='post_quiz')){
+  var _min=Math.round((Date.now()-Date.parse(wd.at))/60000);
+  var _nm=(wd.wSplit&&wd.wSplit.name)||'Allenamento';
+  var _cosa=wd.view==='post_quiz'?'finito ma non ancora salvato (mancano le domande finali)':('fermo al passo '+((wd.wStepIdx||0)+1)+' di '+((wd.wSteps||[]).length)+', '+(wd.wSets||0)+' serie fatte');
+  out+='<div style="border:2px solid #f97316;background:#1a0d00;padding:12px 14px;margin-bottom:14px">'
+   +'<div class="lbl" style="color:#f97316;font-size:11px;margin-bottom:4px">ALLENAMENTO INTERROTTO</div>'
+   +'<div style="color:#fed7aa;font-size:12px;line-height:1.5;margin-bottom:8px">'+_nm+': '+_cosa+'. L\'app si e\' chiusa '+(_min<1?'adesso':_min+' min fa')+'. Riprendi da dove eri.</div>'
+   +'<div style="display:flex;gap:8px">'
+   +'<button class="btn" style="background:#f97316;color:#000;margin:0;flex:1;font-size:13px" onclick="resumeWorkDraft()">Riprendi</button>'
+   +'<button class="btn" style="background:#27272a;color:#a1a1aa;margin:0;flex:1;font-size:13px" onclick="discardWorkDraft()">Scarta</button>'
+   +'</div></div>';
+ }
  if(S.ioError)
   out+='<div style="border:2px solid #ef4444;background:#1a0000;padding:12px 14px;margin-bottom:14px">'
    +'<div class="lbl" style="color:#ef4444;font-size:11px;margin-bottom:4px">SALVATAGGIO FALLITO</div>'
@@ -3052,7 +3068,7 @@ function launchWorkout(){
  // libero e CORE CASA (nessuna delle due lo consuma — il giorno previsto slitta).
  var w=S.wMode==='corecasa'?genCoreCasa():(S.wMode==='fullbody'?genFullBody():genWorkout(S.splitIdx,{home:false}));
  S.wSplit=w.split;S.wEx=w.all;S.wSteps=buildSteps(w.all);
- S.wStepIdx=0;S.wSets=0;S.wStartTime=Date.now();S.wReps={};S.wAwaitReps=false;S.wRepsSotto=false;
+ S.wStepIdx=0;S.wSets=0;S.wStartTime=Date.now();S.wTimerKey='';S.wReps={};S.wAwaitReps=false;S.wRepsSotto=false;
  S.wAlt={};S.wGaps=w.gaps||[];S.wLivello=w.livello||'';
  S.trialMode=false;
  go('workout');
@@ -3091,7 +3107,7 @@ function startTrialWorkout(){
  var idx=(S.splitIdx+Math.floor(Math.random()*(PLAN.length-1))+1)%PLAN.length;
  var w=genWorkout(idx,{home:false});
  S.wSplit=w.split;S.wEx=w.all;S.wSteps=buildSteps(w.all);
- S.wStepIdx=0;S.wSets=0;S.wStartTime=Date.now();S.wReps={};S.wAwaitReps=false;S.wRepsSotto=false;
+ S.wStepIdx=0;S.wSets=0;S.wStartTime=Date.now();S.wTimerKey='';S.wReps={};S.wAwaitReps=false;S.wRepsSotto=false;
  S.wAlt={};S.wGaps=w.gaps||[];
  S.trialMode=true;
  go('workout');
@@ -3387,39 +3403,77 @@ function rWorkout(){
   +'</div>';
 }
 
+// TIMER SULL'OROLOGIO VERO (13/12/2026). Prima ogni tick faceva `S.wTimer-1`: con l'app in
+// background iOS sospende il JS, i tick non arrivano e il timer restava fermo dove l'avevi
+// lasciato. Ora il passo ha un'ora di fine (`S.wEndAt`) e il tick ricalcola da Date.now():
+// tornando nell'app il numero e' quello vero, e se nel frattempo il passo e' finito
+// `catchUp()` avanza come se l'app fosse rimasta aperta — anche di piu' passi, ma solo fra
+// quelli che vanno avanti da soli (riposi, core a tempo); si ferma al primo che aspetta te.
+// La chiave del passo (`timerKey`) fa si' che un render sullo STESSO passo (±, messaggi)
+// non riparta piu' da capo.
+function timerKey(){var st=S.wSteps[S.wStepIdx];return S.wStepIdx+'|'+(st?st.type:'')+'|'+(st&&st.ex?st.ex.id:'')+'|'+S.wSteps.length;}
+function autoDur(st){
+ if(!st)return null;
+ if(st.type==='rest')return st.dur;
+ if(st.type==='work'&&st.ex&&st.ex.isCore&&st.ex.isTime)return st.ex.time;
+ return null;
+}
+function timerTick(){
+ var st=S.wSteps[S.wStepIdx];if(!st)return;
+ var now=Date.now();
+ if(S.wPaused&&S.wEndAt){S.wEndAt=now+S.wTimer*1000;return;}
+ var ad=autoDur(st);
+ if(ad!=null){
+  S.wTimer=Math.max(0,Math.ceil((S.wEndAt-now)/1000));S.wElapsed=Math.max(0,ad-S.wTimer);
+  var el=document.getElementById(st.type==='rest'?'wt-rest':'wt-core-timer');if(el)el.textContent=S.wTimer;
+  if(now>=S.wEndAt)catchUp();
+  return;
+ }
+ var ex=st.ex;if(!ex)return;
+ S.wElapsed=Math.max(0,Math.floor((now-S.wT0)/1000));
+ if(ex.isTime){S.wTimer=Math.max(0,ex.time-S.wElapsed);var e=document.getElementById('wt-timer');if(e)e.textContent=S.wTimer+'s';}
+ else{var e2=document.getElementById('wt-elapsed');if(e2)e2.textContent=fmt(S.wElapsed);}
+}
+function catchUp(){
+ if(S.view!=='workout'||S.wAwaitReps||S.wPaused)return;
+ var st=S.wSteps[S.wStepIdx],now=Date.now(),moved=false;
+ while(st&&S.wTimerKey===timerKey()&&S.wEndAt&&now>=S.wEndAt){
+  if(autoDur(st)==null)break;
+  if(st.type==='work')S.wSets++;
+  var end=S.wEndAt;
+  S.wSkipAsk=null;if(S.wAltMsg&&S.wAltMsg.indexOf('Ripreso')===0)S.wAltMsg='';
+  S.wStepIdx++;moved=true;
+  if(S.wStepIdx>=S.wSteps.length){clearInterval(TI);finishWorkout();return;}
+  st=S.wSteps[S.wStepIdx];
+  var nd=autoDur(st);
+  if(nd==null){S.wTimerKey='';break;}
+  S.wTimerKey=timerKey();S.wEndAt=end+nd*1000;S.wT0=end;
+ }
+ if(moved){clearInterval(TI);render();}
+}
 function startTimer(){
  clearInterval(TI);
  var step=S.wSteps[S.wStepIdx];if(!step)return;
  if(S.wAwaitReps)return; // nessun timer mentre selezioni le reps
- if(step.type==='rest'){
-  S.wTimer=step.dur;
-  TI=setInterval(function(){
-   if(S.wPaused)return;
-   S.wTimer=Math.max(0,S.wTimer-1);
-   var el=document.getElementById('wt-rest');if(el)el.textContent=S.wTimer;
-   if(S.wTimer<=0){clearInterval(TI);advStep();}
-  },1000);
- } else {
-  var ex=step.ex;
-  if(ex.isCore&&ex.isTime){
-   // Circuito core: auto-avanza a fine timer
-   S.wTimer=ex.time;S.wElapsed=0;
-   TI=setInterval(function(){
-    if(S.wPaused)return;
-    S.wTimer=Math.max(0,S.wTimer-1);S.wElapsed++;
-    var e=document.getElementById('wt-core-timer');if(e)e.textContent=S.wTimer;
-    if(S.wTimer<=0){clearInterval(TI);S.wSets++;advStep();}
-   },1000);
-  } else if(ex.isTime){
-   S.wTimer=ex.time;S.wElapsed=0;
-   TI=setInterval(function(){S.wTimer=Math.max(0,S.wTimer-1);S.wElapsed++;var e=document.getElementById('wt-timer');if(e)e.textContent=S.wTimer+'s';},1000);
-  } else {
-   S.wTimer=0;S.wElapsed=0;
-   TI=setInterval(function(){S.wElapsed++;var e=document.getElementById('wt-elapsed');if(e)e.textContent=fmt(S.wElapsed);},1000);
-  }
+ var k=timerKey();
+ if(S.wTimerKey!==k){
+  S.wTimerKey=k;S.wT0=Date.now();
+  var ad=autoDur(step);
+  if(ad!=null){S.wEndAt=S.wT0+ad*1000;S.wTimer=ad;}
+  else{S.wEndAt=0;S.wTimer=(step.ex&&step.ex.isTime)?step.ex.time:0;}
+  S.wElapsed=0;
  }
+ timerTick();
+ if(S.wStepIdx>=S.wSteps.length||S.view!=='workout'||S.wTimerKey!==k)return; // timerTick ha gia' avanzato
+ TI=setInterval(timerTick,1000);
 }
-function advStep(){S.wSkipAsk=null;S.wStepIdx++;if(S.wStepIdx>=S.wSteps.length){finishWorkout();return;}render();}
+// Al ritorno nell'app (o quando iOS la ridisegna) si rifa' il conto subito, senza
+// aspettare il prossimo tick.
+document.addEventListener('visibilitychange',function(){
+ if(document.visibilityState==='visible'&&S.view==='workout'){try{timerTick();}catch(e){}}
+});
+window.addEventListener('pageshow',function(){if(S.view==='workout'){try{timerTick();}catch(e){}}});
+function advStep(){S.wSkipAsk=null;if(S.wAltMsg&&S.wAltMsg.indexOf('Ripreso')===0)S.wAltMsg='';S.wStepIdx++;if(S.wStepIdx>=S.wSteps.length){finishWorkout();return;}render();}
 function workoutDone(){
  var step=S.wSteps[S.wStepIdx];var ex=step&&step.ex;
  // Esercizi a carico (a reps, non a tempo, non core): chiedi quante reps fatte
@@ -3797,7 +3851,7 @@ function nonFattoConferma(i){
 }
 function finishWorkout(){
  clearInterval(TI);
- if(S.trialMode){S.trialMode=false;go('home');return;}
+ if(S.trialMode){S.trialMode=false;clearWorkDraft();go('home');return;}
  var dur=Math.round((Date.now()-S.wStartTime)/60000)||1;
  S.pending={split:S.wSplit,exercises:S.wEx,sets:S.wSets,duration:dur,reps:S.wReps||{}};
  if(S.homeMode)S.pending.home=true; // marca la seduta come fatta a casa: spiega al coach perché non ci sono kg
@@ -3918,6 +3972,7 @@ async function finishSession(){
   // runAdaptation rimosso 2026-08-02: il piano lo modula solo Sumi notturna (coachPlan).
  }catch(e){console.error('finishSession:',e);}
  S.homeMode=false;S.wMode='gym';
+ clearWorkDraft();
  go('home');
 }
 
@@ -4971,6 +5026,69 @@ async function skipNutDay(){
 // identico a non aver mai compilato, ma con la sensazione di averlo fatto.
 // Ora ogni render della nutrizione lascia una bozza su disco e la home la offre indietro.
 // Le foto NON ci stanno (solo le stime, che sono testo): la bozza deve restare piccola.
+// ─── ALLENAMENTO IN CORSO SU DISCO (13/12/2026) ───────────────────────────────
+// Prima l'allenamento viveva solo in RAM: se iOS chiudeva la PWA (memoria, app in
+// background, schermo spento a lungo) si ripartiva da zero e le serie gia' fatte sparivano.
+// Il 13/12 e' successo due volte in palestra. Ora a ogni render della scheda (o delle domande
+// finali) lo stato va in `workDraft`; all'avvio la home offre «Riprendi».
+// I passi si salvano SENZA `ex` (e' S.wEx[exIdx]: ogni passo di lavoro ha exIdx, e
+// cambiaVariante ricostruisce sempre i passi da S.wEx), cosi' il JSON non duplica ogni esercizio
+// una volta per serie e i riferimenti tornano quelli giusti.
+var WORK_DRAFT_KEY='workDraft',WORK_DRAFT_MAX_H=4;
+function saveWorkDraft(){
+ try{
+  if(S.trialMode)return;
+  if(S.view==='workout'&&S.wSteps&&S.wSteps.length){
+   localStorage.setItem(WORK_DRAFT_KEY,JSON.stringify({
+    at:new Date().toISOString(),view:'workout',
+    wSplit:S.wSplit,wEx:S.wEx,
+    wSteps:S.wSteps.map(function(st){var c=Object.assign({},st);delete c.ex;return c;}),
+    wStepIdx:S.wStepIdx,wSets:S.wSets,wStartTime:S.wStartTime,wReps:S.wReps||{},
+    wAwaitReps:!!S.wAwaitReps,wAlt:S.wAlt||{},wGaps:S.wGaps||[],wLivello:S.wLivello||'',
+    wMode:S.wMode||'gym',homeMode:!!S.homeMode,preWQAns:S.preWQAns||{}
+   }));
+  } else if(S.view==='post_quiz'&&S.pending){
+   localStorage.setItem(WORK_DRAFT_KEY,JSON.stringify({
+    at:new Date().toISOString(),view:'post_quiz',wSplit:S.pending.split,
+    pending:S.pending,qStep:S.qStep||0,qAns:S.qAns||{},
+    wMode:S.wMode||'gym',homeMode:!!S.homeMode,preWQAns:S.preWQAns||{}
+   }));
+  }
+ }catch(e){}
+}
+function clearWorkDraft(){try{localStorage.removeItem(WORK_DRAFT_KEY);}catch(e){}S.workDraft=null;}
+function loadWorkDraft(){
+ try{
+  var v=localStorage.getItem(WORK_DRAFT_KEY);if(!v)return null;
+  var d=JSON.parse(v),t=Date.parse(d&&d.at);
+  if(!d||!isFinite(t)||(Date.now()-t)>WORK_DRAFT_MAX_H*3600000){localStorage.removeItem(WORK_DRAFT_KEY);return null;}
+  if(d.view==='workout'&&!(d.wSteps&&d.wSteps.length&&d.wEx&&d.wEx.length))return null;
+  if(d.view==='post_quiz'&&!d.pending)return null;
+  return d;
+ }catch(e){return null;}
+}
+function resumeWorkDraft(){
+ var d=S.workDraft||loadWorkDraft();if(!d){render();return;}
+ S.workDraft=null;S.trialMode=false;
+ S.wMode=d.wMode||'gym';S.homeMode=!!d.homeMode;S.preWQAns=d.preWQAns||{};
+ S.preWorkoutCheck=false;S.wPaused=false;S.wConfirmClose=false;S.wSkipAsk=null;S.wTimerKey='';
+ if(d.view==='post_quiz'){S.pending=d.pending;S.qStep=d.qStep||0;S.qAns=d.qAns||{};go('post_quiz');return;}
+ S.wSplit=d.wSplit;S.wEx=d.wEx;
+ S.wSteps=d.wSteps.map(function(st){if(typeof st.exIdx==='number'&&S.wEx[st.exIdx])st.ex=S.wEx[st.exIdx];return st;});
+ S.wStepIdx=Math.min(d.wStepIdx||0,S.wSteps.length-1);S.wSets=d.wSets||0;
+ S.wStartTime=d.wStartTime||Date.now();S.wReps=d.wReps||{};
+ S.wAwaitReps=!!d.wAwaitReps;S.wRepsSotto=false;
+ S.wAlt=d.wAlt||{};S.wGaps=d.wGaps||[];S.wLivello=d.wLivello||'';
+ S.wAltMsg='Ripreso da dove eri: il passo in corso riparte da capo.';
+ go('workout');
+}
+function discardWorkDraft(){clearWorkDraft();render();}
+// iOS tiene il decoder di un <video> staccato dal DOM finche' il GC non passa: con un render
+// per ogni passo del finisher (uno ogni 8-35 s) i video morti si accumulano. Li si spegne
+// prima di sostituire l'HTML, cosi' la memoria torna subito.
+function releaseVideos(root){
+ try{var vs=root.querySelectorAll('video');for(var i=0;i<vs.length;i++){var v=vs[i];v.pause();v.removeAttribute('src');v.load();}}catch(e){}
+}
 var NUT_DRAFT_KEY='nutDraft';
 var NUT_DRAFT_MAX_H=36;        // bozza di sole risposte: oltre e' archeologia, meglio rifarla
 var NUT_DRAFT_MAX_H_FOTO=24*7; // bozza con stime dentro: scadere vuol dire perdere pasti veri
