@@ -167,7 +167,7 @@ function sessionDay(iso){
 // (h*, push-up, squat a corpo libero): li' il carico non si regola, la
 // progressione a reps e' l'unica che c'e' e il tetto resta 25.
 // Dettaglio: wiki Personale/allenamento/core-progressione-zone e app-briefing.
-const APP_BUILD='2026-12-13a · core palestra: F23 rotta, rollout, woodchopper A21, finisher tappetino'; // bump a ogni deploy → visibile in home per confermare l'aggiornamento
+const APP_BUILD='2026-12-13b · finisher tappetino: leva lunga, V-Up, Copenhagen, Windshield'; // bump a ogni deploy → visibile in home per confermare l'aggiornamento
 const AI_PROXY_URL='https://workout.simonevisconti.it/api/ai-chat'; // FASE 4: proxy serve.py via Cloudflare Tunnel (sk-ant server-side, guardrail x-proxy-token)
 const DB={
  push:[
@@ -494,6 +494,16 @@ const DB={
   {id:'c54',cat:'core',zona:'F',name:'Superman a terra',video:'core-superman-a-terra.mp4',
    desc:'Prono, braccia distese avanti, fronte a terra e collo neutro. Stacca insieme braccia, petto e gambe tese, due secondi in alto stringendo i glutei, poi giu\' lento senza appoggiare del tutto. Non guardare avanti: e\' il collo che si inarca, non la schiena che lavora. Se le gambe salgono e il petto no, stai facendo solo un calcio all\'indietro.',
    muscles:'Erettori spinali, Glutei, Deltoide posteriore',primary:'estensione',reps:10,repsMax:16,sets:3,restSec:45},
+  // c55/c56 (13/12/2026) — nati per il FINISHER AL TAPPETINO (FINISHER_PALESTRA), scelti da
+  // Simone sulla pagina dei candidati con clip. `zona:null`: non entrano nei circuiti a zone
+  // (corePool filtra per zona), escono solo dal finisher. A tempo (`time`, niente `reps`).
+  // c56 vuole la panca: `attrezzo:'panca'` lo tiene fuori dal "Cambia" di casa.
+  {id:'c55',cat:'core',zona:null,name:'Plank a leva lunga',video:'core-plank-leva-lunga.mp4',time:35,
+   desc:'Plank sugli avambracci con i gomiti 10-15 cm piu\' avanti delle spalle. Bacino in retroversione (coccige verso i talloni), glutei e quadricipiti stretti, spingi i gomiti verso i piedi. Se la schiena si inarca, accorcia la leva: il lavoro sta nel non cedere.',
+   muscles:'Retto addominale, Obliquo esterno, Core anti-estensione',primary:'anti-estensione'},
+  {id:'c56',cat:'core',zona:null,name:'Copenhagen plank',video:'core-copenhagen-plank.mp4',time:20,perSide:true,attrezzo:'panca',
+   desc:'Side plank sull\'avambraccio con il piede di SOPRA appoggiato sulla panca (interno piede o ginocchio se e\' troppo duro), la gamba di sotto libera. Corpo in linea, fianchi alti: reggono l\'interno coscia della gamba sulla panca e il fianco. Il tempo vale per lato.',
+   muscles:'Adduttori, Obliqui, Core',primary:'anti-flessione laterale'},
   // c44 Reverse Crunch con disco RITIRATO il 16/09/2026 (verdetto di Simone: "cerca
   // alternativa"). Il disco fra le ginocchia pesa 2,5kg: e' il carico piu' leggero di tutto
   // il core, e sale di 1,25 alla volta — su un esercizio che regge molto di piu', la
@@ -732,8 +742,11 @@ const CORE_PALESTRA_FISSO=['c51','c31','c33','c41'];
 // tappetino. Solo esercizi che RESISTONO (niente crunch, verdetto 16/09). Tempi FISSI: e' un
 // protocollo, non una progressione, quindi niente coach e niente applyAdaptation (che
 // porterebbe sets a 2 e raddoppierebbe ogni stazione). In fase di recupero non esce.
-// `time` = secondi di lavoro; sul side plank sono PER LATO.
-var FINISHER_PALESTRA={giri:3,esercizi:[{id:'c42',time:35},{id:'c17',time:20},{id:'c1',time:35},{id:'c54',time:35}]};
+// `time` = secondi di lavoro; sul Copenhagen sono PER LATO.
+// 13/12 sera, Simone sceglie sulla pagina con le clip: via body saw, side plank, hollow e
+// superman; dentro leva lunga, V-Up, Copenhagen e Windshield. Ordine prono -> supino ->
+// laterale -> supino; `c2` e' `noLast` e qui lo scambio automatico non c'e': l'ordine e' a mano.
+var FINISHER_PALESTRA={giri:3,esercizi:[{id:'c55',time:35},{id:'c2',time:35},{id:'c56',time:20},{id:'c3',time:35}]};
 function coreCaricabile(e){return !!e.band||CORE_CARICO_SENZA_BAND.indexOf(e.id)>=0;}
 // Pool di una zona, separato nei due lati. Ordinato per id = ordine stabile e ripetibile:
 // la rotazione deve dipendere dal giorno, non dall'ordine in cui il DB e' scritto.
@@ -909,6 +922,7 @@ const RECOVERY_MIN={p1:3,p2:3,p3:2,p4:1,p5:3,p6:1,p7:2,p10:2,p11:1,
  c17:3,c19:3,c20:3,c22:3,c24:3,c26:3,c28:3,
  c33:3,                                               // rotazione in piedi al cavo: caricata ma senza apnea vera
  c53:2,c54:2,                                         // corpo libero, collo neutro: plank alto e prono
+ c55:3,c56:3,                                         // finisher: brace forte (leva lunga), side plank caricato (Copenhagen)
  // c44 e c45 sono entrati l'11/09/2026 e fino al 16/09 NON erano elencati qui: cadevano sul
  // default 1 di `recoveryAllows`, cioe' ammessi in fase 1 — un reverse crunch zavorrato nella
  // fase piu' fragile del post-operatorio. Stesso difetto latente gia' visto sui `c*` (23/08) e
